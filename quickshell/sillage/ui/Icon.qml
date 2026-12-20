@@ -27,7 +27,11 @@ Item {
         "heart-outline": "M12 20 C5 15 3 11.5 3 8.5 C3 6 5 4.5 7.3 4.5 C9.2 4.5 11 5.6 12 7.3 C13 5.6 14.8 4.5 16.7 4.5 C19 4.5 21 6 21 8.5 C21 11.5 19 15 12 20 Z",
         search: "M10.5 4 A6.5 6.5 0 1 1 10.49 4 Z M15.5 15.5 L20 20",
         close: "M6 6 L18 18 M18 6 L6 18",
-        back: "M19 12 H5 M11 6 L5 12 L11 18",
+        "chevron-left": "M14.5 5.5 L8 12 L14.5 18.5",
+        "chevron-right": "M9.5 5.5 L16 12 L9.5 18.5",
+        "chevron-down": "M5 9 L12 16 L19 9",
+        lyrics: "M6.5 4.5 H17.5 A3 3 0 0 1 20.5 7.5 V13.5 A3 3 0 0 1 17.5 16.5 H12 L7.5 20 V16.5 H6.5 A3 3 0 0 1 3.5 13.5 V7.5 A3 3 0 0 1 6.5 4.5 Z M8 9 H16 M8 12.5 H13",
+        wave: "M4 10.5 V13.5 M8 7 V17 M12 4 V20 M16 8 V16 M20 10.5 V13.5",
         plus: "M12 5 V19 M5 12 H19",
         download: "M12 4 V15 M7 10.5 L12 15.5 L17 10.5 M5 20 H19",
         folder: "M3 7 V18 H21 V9 H12 L10 6 H3 Z",
@@ -51,8 +55,9 @@ Item {
         transformOrigin: Item.TopLeft
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            strokeWidth: root.solid ? 0 : 1.8
-            strokeColor: root.solid ? "transparent" : root.color
+            // a filled glyph keeps a thin stroke: it rounds its corners
+            strokeWidth: root.solid ? 1.4 : 1.6
+            strokeColor: root.color
             fillColor: root.solid ? root.color : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin

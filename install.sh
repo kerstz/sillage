@@ -4,11 +4,12 @@
 set -eu
 
 MODULE_FILES="
-MusicCover.qml MusicPlaying.qml MusicRow.qml MusicSheet.qml MusicTile.qml
+Backdrop.qml FolderRow.qml MusicCover.qml MusicPlaying.qml MusicRow.qml MusicSheet.qml MusicTile.qml
 Paths.qml PlayerBar.qml Sillage.qml Theme.qml Tr.qml shell.qml
 lang/fr.js
 services/Music.qml services/MusicApple.qml services/MusicArchive.qml services/MusicFiles.qml services/Sources.qml
-ui/CircleButton.qml ui/Field.qml ui/Icon.qml ui/Label.qml ui/LoggedProcess.qml ui/PillButton.qml ui/Slide.qml
+ui/Bars.qml ui/CircleButton.qml ui/Empty.qml ui/Field.qml ui/FocusRing.qml ui/Icon.qml ui/Label.qml
+  ui/LoggedProcess.qml ui/PillButton.qml ui/Segments.qml ui/Shadow.qml ui/Slide.qml ui/Spinner.qml
 "
 DATA_FILES="
 engine/engine.py engine/ctl.py

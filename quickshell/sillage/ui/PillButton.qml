@@ -1,31 +1,53 @@
 import QtQuick
 import ".."
 
+// A button with words. Three weights: primary (one per page), the plain pill,
+// and quiet, which has no ground until the pointer is on it.
 Rectangle {
     id: root
     property string text: ""
-    property real maxWidth: 0
+    property string icon: ""
+    property bool primary: false
+    property bool quiet: false
+    property bool marked: false            // reached by the arrow keys of the page
     signal activated()
 
-    implicitWidth: root.maxWidth > 0 ? Math.min(root.maxWidth, label.implicitWidth + Theme.px(28)) : label.implicitWidth + Theme.px(28)
-    implicitHeight: Theme.px(30)
+    implicitWidth: row.implicitWidth + Theme.px(root.quiet ? 24 : 32)
+    implicitHeight: Theme.px(36)
     radius: height / 2
-    color: ma.containsMouse ? Theme.c.surface3 : Theme.c.surface2
-    border.width: activeFocus ? 3.5 : 0
-    border.color: Theme.c.focus
+    color: root.primary ? Theme.c.play : ma.containsMouse ? Theme.c.surface3 : root.quiet ? "transparent" : Theme.c.surface2
+    opacity: root.primary && ma.containsMouse ? 0.88 : 1
+    scale: ma.pressed ? 0.97 : 1
     activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: label.text
+    Accessible.onPressAction: root.activated()
     Behavior on color { ColorAnimation { duration: Theme.fast; easing.type: Theme.ease } }
+    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
+    Behavior on scale { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
     Keys.onReturnPressed: root.activated()
+    Keys.onSpacePressed: root.activated()
 
-    Label {
-        id: label
+    FocusRing { shown: root.activeFocus || root.marked }
+
+    Row {
+        id: row
         anchors.centerIn: parent
-        width: root.maxWidth > 0 ? Math.min(implicitWidth, root.width - Theme.px(20)) : implicitWidth
-        horizontalAlignment: Text.AlignHCenter
-        elide: Text.ElideRight
-        text: Tr.t(root.text)
-        font.weight: Font.Medium
-        color: Theme.c.accent
+        spacing: Theme.px(8)
+        Icon {
+            visible: root.icon !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.icon
+            size: Theme.px(16)
+            color: root.primary ? Theme.c.playInk : Theme.c.accent
+        }
+        Label {
+            id: label
+            anchors.verticalCenter: parent.verticalCenter
+            text: Tr.t(root.text)
+            font.weight: root.quiet ? Font.Medium : Font.DemiBold
+            color: root.primary ? Theme.c.playInk : root.quiet && !ma.containsMouse ? Theme.c.onDim : Theme.c.on
+        }
     }
 
     MouseArea {

@@ -10,8 +10,8 @@ ClippingRectangle {
     property string source: ""
     property string kind: "song"
     property int load: 300
-    radius: root.kind === "artist" ? width / 2 : Theme.r.row
-    color: Theme.c.surface3
+    radius: root.kind === "artist" ? width / 2 : Theme.r.card
+    color: img.status === Image.Ready ? "transparent" : Theme.c.surface2
 
     Icon {
         anchors.centerIn: parent
@@ -28,8 +28,9 @@ ClippingRectangle {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: true
-        sourceSize.width: root.load
-        sourceSize.height: root.load
-        visible: status === Image.Ready
+        sourceSize.width: Theme.px(root.load)
+        sourceSize.height: Theme.px(root.load)
+        opacity: status === Image.Ready ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
     }
 }

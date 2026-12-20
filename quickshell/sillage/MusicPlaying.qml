@@ -3,16 +3,29 @@ import QtQuick.Layouts
 import "services"
 import "ui"
 
-// What is playing, large: the cover, the line of the title, the controls,
-// and the words beside it when the source has them, the line being sung
-// written plain and the others dimmed around it.
-Item {
+// What is playing, over the whole window: the cover, the title, the controls,
+// and the words beside it when the source has them. The ground takes its
+// colours from the cover.
+FocusScope {
     id: root
+    signal closed()
 
     readonly property var now: Music.now
     readonly property var lines: Music.lyrics?.lignes ?? []
     readonly property bool synced: Music.lyrics?.synchro === true
     readonly property bool hasLyrics: root.lines.length > 0
+    property bool wantLyrics: true
+    readonly property bool words: root.hasLyrics && root.wantLyrics
+
+    // Over a cover the page is dark in both themes; without one it is plain.
+    readonly property bool tinted: back.tinted
+    readonly property color ink: root.tinted ? "#ffffff" : Theme.c.on
+    readonly property color inkDim: root.tinted ? "#ccffffff" : Theme.c.onDim
+    readonly property color over: root.tinted ? "#2effffff" : Theme.c.surface3
+    readonly property color rail: root.tinted ? "#47ffffff" : Theme.c.track
+
+    Keys.onEscapePressed: root.closed()
+    Keys.onSpacePressed: Music.playPause()
 
     function clock(s: real): string {
         const t = Math.max(0, Math.floor(s));
@@ -45,188 +58,220 @@ Item {
         return k;
     }
 
-    // A round button that stays lit while its mode is on.
-    component Mode: Rectangle {
-        id: mode
-        property string icon: ""
-        property bool on: false
-        signal activated()
-        width: Theme.px(34); height: width; radius: width / 2
-        color: mode.on ? Theme.c.wash : (mma.containsMouse ? Theme.c.surface3 : "transparent")
-        border.width: mode.on ? 0 : 1
-        border.color: Theme.c.outline
-        Behavior on color { ColorAnimation { duration: Theme.fast } }
-        Icon { anchors.centerIn: parent; text: mode.icon; size: mode.width * 0.46; color: mode.on ? Theme.c.accent : Theme.c.on }
-        MouseArea { id: mma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode.activated() }
+    component Control: CircleButton {
+        ink: lit ? (root.tinted ? "#ffffff" : Theme.c.accent) : root.ink
+        ground: lit ? (root.tinted ? "#3dffffff" : Theme.c.wash) : "transparent"
+        groundOver: root.over
     }
 
-    Label {
+    Backdrop {
+        id: back
+        anchors.fill: parent
+        source: root.now?.art ?? ""
+    }
+    MouseArea { anchors.fill: parent }
+
+    Control {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.margins: Theme.px(16)
+        z: 1
+        icon: "chevron-down"
+        name: Tr.t("Close")
+        size: Theme.px(36)
+        onActivated: root.closed()
+    }
+    Control {
+        visible: root.hasLyrics
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: Theme.px(16)
+        z: 1
+        icon: "lyrics"
+        name: Tr.t("Lyrics")
+        size: Theme.px(36)
+        lit: root.wantLyrics
+        onActivated: root.wantLyrics = !root.wantLyrics
+    }
+
+    Empty {
         anchors.centerIn: parent
         visible: root.now === null
-        text: Tr.t("The queue is empty.")
-        color: Theme.c.onDim
-        font.pixelSize: Theme.f.text
+        width: Math.min(root.width, Theme.px(440))
+        icon: "note"
+        text: Tr.t("Nothing is playing.")
+        actionText: Tr.t("Open the library")
+        onActivated: Music.go("library")
     }
 
-    RowLayout {
+    // ── The cover and the controls ───────────────────────────────────
+    ColumnLayout {
+        id: main
         visible: root.now !== null
-        anchors.fill: parent
-        anchors.leftMargin: Theme.z.pageSide
-        anchors.rightMargin: Theme.px(40)
-        anchors.topMargin: Theme.px(40)
-        anchors.bottomMargin: Theme.px(40)
-        spacing: Theme.px(44)
+        readonly property real art: Math.max(Theme.px(180), Math.min(Theme.px(440), root.height - Theme.px(330), root.width * (root.words ? 0.36 : 0.6)))
+        width: Math.max(main.art, Theme.px(320))
+        anchors.verticalCenter: parent.verticalCenter
+        x: root.words ? Math.max(Theme.px(64), root.width * 0.28 - width / 2) : (root.width - width) / 2
+        spacing: 0
+        Behavior on x { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
 
-        Item { visible: !root.hasLyrics; Layout.fillWidth: true }
-
-        ColumnLayout {
-            Layout.preferredWidth: Theme.px(360)
-            Layout.maximumWidth: Theme.px(360)
-            Layout.alignment: Qt.AlignVCenter
-            spacing: Theme.px(2)
-
+        Item {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: main.art
+            Layout.preferredHeight: main.art
+            Layout.bottomMargin: Theme.px(24)
+            // A paused title steps back a little.
+            scale: Music.playing ? 1 : 0.94
+            Behavior on scale { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+            Shadow { anchors.fill: parent; drop: Theme.px(18); radius: Theme.r.card; strength: 0.5 }
             MusicCover {
-                Layout.fillWidth: true
-                Layout.preferredHeight: width
-                Layout.bottomMargin: Theme.px(18)
-                radius: Theme.r.card
+                anchors.fill: parent
                 source: root.now?.art ?? ""
                 kind: "song"
                 load: 720
             }
+        }
 
-            RowLayout {
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.px(12)
+            ColumnLayout {
                 Layout.fillWidth: true
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.px(2)
-                    Label {
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        text: root.now?.title ?? ""
-                        font.pixelSize: Theme.px(22)
-                        font.weight: Font.DemiBold
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        text: {
-                            const n = root.now;
-                            if (!n) return "";
-                            return [n.sub, n.album].filter(x => (x ?? "") !== "").join(", ");
-                        }
-                        font.pixelSize: Theme.f.text
-                        color: Theme.c.onDim
-                    }
-                }
-                CircleButton {
-                    visible: Music.canLike(root.now?.src ?? "")
-                    icon: Music.nowLiked ? "heart" : "heart-outline"
-                    size: Theme.px(32)
-                    onActivated: Music.likeNow()
-                }
-            }
-
-            Rectangle {
-                id: track
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.px(16)
-                implicitHeight: Theme.px(3)
-                radius: height / 2
-                color: Theme.c.surface3
-                Rectangle {
-                    height: parent.height
-                    radius: height / 2
-                    width: Music.length > 0 ? parent.width * Math.min(1, root.shown / Music.length) : 0
-                    color: Theme.c.accent
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    anchors.margins: -Theme.px(8)
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: (m) => {
-                        if (Music.length > 0)
-                            Music.seek(Music.length * Math.max(0, Math.min(1, (m.x - Theme.px(8)) / track.width)));
-                    }
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.px(4)
-                Label { text: root.clock(root.shown); color: Theme.c.onDim; font.family: Theme.f.sans; font.pixelSize: Theme.f.note }
-                Item { Layout.fillWidth: true }
-                Label { text: Music.qualityText(root.now?.q ?? null); color: Theme.c.onDim; font.pixelSize: Theme.f.note }
-                Item { Layout.fillWidth: true }
+                spacing: Theme.px(2)
                 Label {
-                    text: Music.length > 0 ? root.clock(Music.length) : ""
-                    color: Theme.c.onDim; font.family: Theme.f.sans; font.pixelSize: Theme.f.note
-                }
-            }
-
-            RowLayout {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: Theme.px(10)
-                spacing: Theme.px(14)
-                Mode { visible: Music.canShuffle; icon: "shuffle"; on: Music.shuffled; onActivated: Music.setShuffle(!Music.shuffled) }
-                CircleButton { icon: "previous"; size: Theme.px(38); onActivated: Music.previous() }
-                CircleButton { icon: Music.playing ? "pause" : "play"; filled: true; size: Theme.px(52); onActivated: Music.playPause() }
-                CircleButton { icon: "next"; size: Theme.px(38); onActivated: Music.next() }
-                Mode {
-                    visible: Music.canShuffle
-                    icon: Music.repeat === 2 ? "repeat-one" : (Music.repeat === 1 ? "repeat" : "repeat-off")
-                    on: Music.repeat > 0
-                    onActivated: Music.cycleRepeat()
-                }
-            }
-
-            RowLayout {
-                Layout.topMargin: Theme.px(14)
-                spacing: Theme.px(10)
-                Icon { text: "volume"; size: Theme.z.iconL; color: Theme.c.onDim }
-                Slide {
                     Layout.fillWidth: true
-                    value: Music.volume
-                    onMoved: (v) => Music.setVolume(v)
+                    elide: Text.ElideRight
+                    text: root.now?.title ?? ""
+                    font.pixelSize: Theme.f.head
+                    font.weight: Font.Bold
+                    color: root.ink
                 }
+                Label {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: {
+                        const n = root.now;
+                        if (!n) return "";
+                        return [n.sub, n.album].filter(x => (x ?? "") !== "").join(", ");
+                    }
+                    font.pixelSize: Theme.f.lead
+                    color: root.inkDim
+                }
+            }
+            Control {
+                visible: Music.canLike(root.now?.src ?? "")
+                icon: Music.nowLiked ? "heart" : "heart-outline"
+                name: Tr.t("Like")
+                size: Theme.px(36)
+                onActivated: Music.likeNow()
             }
         }
 
-        Item { visible: !root.hasLyrics; Layout.fillWidth: true }
-
-        // ── The words ────────────────────────────────────────────────
-        ListView {
-            id: words
-            visible: root.hasLyrics
+        Slide {
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            spacing: Theme.px(18)
-            boundsBehavior: Flickable.StopAtBounds
-            model: root.lines
-            // The line being sung sits in the middle of the page.
-            preferredHighlightBegin: height / 2 - Theme.px(30)
-            preferredHighlightEnd: height / 2 + Theme.px(30)
-            highlightRangeMode: root.synced ? ListView.ApplyRange : ListView.NoHighlightRange
-            highlightMoveDuration: Theme.slow
-            currentIndex: Math.max(0, root.sung)
-            delegate: Label {
-                required property var modelData
-                required property int index
-                width: ListView.view.width
-                wrapMode: Text.WordWrap
-                text: modelData.l
-                font.pixelSize: Theme.px(21)
-                font.weight: index === root.sung ? Font.DemiBold : Font.Normal
-                color: !root.synced ? Theme.c.onDim
-                     : index === root.sung ? Theme.c.on
-                     : (index < root.sung ? Theme.c.onFaint : Theme.c.onDim)
-                Behavior on color { ColorAnimation { duration: Theme.med } }
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: root.synced
-                    cursorShape: root.synced ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: Music.seek(parent.modelData.t)
-                }
+            Layout.topMargin: Theme.px(16)
+            name: Tr.t("Position")
+            accent: root.ink
+            track: root.rail
+            value: Music.length > 0 ? Math.min(1, root.shown / Music.length) : 0
+            onMoved: v => { if (Music.length > 0) Music.seek(Music.length * v); }
+        }
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: Theme.px(16)
+            Label { text: root.clock(root.shown); color: root.inkDim; font.pixelSize: Theme.f.tiny }
+            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Music.qualityText(root.now?.q ?? null); color: root.inkDim; font.pixelSize: Theme.f.tiny }
+            Label { anchors.right: parent.right; text: Music.length > 0 ? root.clock(Music.length) : ""; color: root.inkDim; font.pixelSize: Theme.f.tiny }
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Theme.px(8)
+            spacing: Theme.px(16)
+            Control { visible: Music.canShuffle; icon: "shuffle"; name: Tr.t("Shuffle"); size: Theme.px(36); glyph: Theme.px(20); lit: Music.shuffled; onActivated: Music.setShuffle(!Music.shuffled) }
+            Control { icon: "previous"; name: Tr.t("Previous"); size: Theme.px(48); onActivated: Music.previous() }
+            Control {
+                icon: Music.playing ? "pause" : "play"
+                name: Music.playing ? Tr.t("Pause") : Tr.t("Play")
+                busy: Music.source === "apple" && MusicApple.snap?.etat === "loading"
+                size: Theme.px(64)
+                glyph: Theme.px(44)
+                onActivated: Music.playPause()
+            }
+            Control { icon: "next"; name: Tr.t("Next"); size: Theme.px(48); onActivated: Music.next() }
+            Control {
+                visible: Music.canShuffle
+                icon: Music.repeat === 2 ? "repeat-one" : "repeat"
+                name: Tr.t("Repeat")
+                size: Theme.px(36)
+                glyph: Theme.px(20)
+                lit: Music.repeat > 0
+                onActivated: Music.cycleRepeat()
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.px(8)
+            spacing: Theme.px(12)
+            Icon { text: "volume"; color: root.inkDim }
+            Slide {
+                Layout.fillWidth: true
+                name: Tr.t("Volume")
+                accent: root.inkDim
+                track: root.rail
+                value: Music.volume
+                onMoved: v => Music.setVolume(v)
+            }
+        }
+    }
+
+    // ── The words ────────────────────────────────────────────────────
+    ListView {
+        id: words
+        visible: opacity > 0
+        opacity: root.words ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+        x: main.x + main.width + Theme.px(72)
+        width: root.width - x - Theme.px(64)
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.topMargin: Theme.px(56)
+        anchors.bottomMargin: Theme.px(56)
+        clip: true
+        spacing: Theme.px(24)
+        boundsBehavior: Flickable.StopAtBounds
+        model: root.lines
+        // Room at both ends, so the first and the last line reach that place too.
+        header: Item { width: 1; height: root.synced ? words.height * 0.36 : 0 }
+        footer: Item { width: 1; height: root.synced ? words.height * 0.5 : 0 }
+        // The line being sung sits above the middle of the page.
+        preferredHighlightBegin: height * 0.4 - Theme.px(24)
+        preferredHighlightEnd: height * 0.4 + Theme.px(24)
+        highlightRangeMode: root.synced ? ListView.ApplyRange : ListView.NoHighlightRange
+        highlightMoveDuration: Theme.slow
+        currentIndex: Math.max(0, root.sung)
+        delegate: Label {
+            id: line
+            required property var modelData
+            required property int index
+            readonly property int away: Math.abs(line.index - root.sung)
+            // Lines go out before they meet the edge of the page.
+            readonly property real edge: Math.max(0, Math.min(1, (line.y - words.contentY + line.height) / Theme.px(80), (words.contentY + words.height - line.y) / Theme.px(80)))
+            property real weight: !root.synced ? 0.85 : line.away === 0 ? 1 : line.away === 1 ? 0.5 : 0.36
+            width: ListView.view.width
+            wrapMode: Text.WordWrap
+            text: modelData.l
+            font.pixelSize: Theme.f.title
+            font.weight: Font.Bold
+            color: root.ink
+            opacity: line.weight * line.edge
+            Behavior on weight { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+            MouseArea {
+                anchors.fill: parent
+                enabled: root.synced
+                cursorShape: root.synced ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: Music.seek(line.modelData.t)
             }
         }
     }
