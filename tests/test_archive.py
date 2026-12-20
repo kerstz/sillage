@@ -294,3 +294,64 @@ def test_rien_de_shutil_sur_le_navigateur():
     for interdit in ("listdir", "scandir", "glob", "iterdir", "os.walk"):
         assert interdit not in corps
     assert shutil.which("ffmpeg")
+
+
+def test_zip_with_two_discs_keeps_both_first_tracks(tmp_path):
+    flac(tmp_path / "a.flac", titre="Disc one", duree="0.5")
+    flac(tmp_path / "b.flac", titre="Disc two", duree="0.8")
+    z = tmp_path / "album.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.write(tmp_path / "a.flac", "CD1/01.flac")
+        f.write(tmp_path / "b.flac", "CD2/01.flac")
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    done = m.importe_zip(str(z), "Test Band", "Night Set", str(dest))
+    assert sorted(os.path.basename(p) for p in done) == ["01 (2).flac", "01.flac"]
+    assert len({Path(p).read_bytes() for p in done}) == 2
+
+
+def test_import_never_overwrites(tmp_path):
+    source, dest = tmp_path / "01.flac", tmp_path / "dest"
+    kept = dest / "Band" / "Album" / "01.flac"
+    kept.parent.mkdir(parents=True)
+    kept.write_bytes(b"mine")
+    source.write_bytes(b"other")
+    new = m.importe_audio(str(source), "Band", "Album", str(dest))
+    assert kept.read_bytes() == b"mine" and Path(new).read_bytes() == b"other"
+    assert m.importe_audio(str(source), "Band", "Album", str(dest)) == new  # same bytes: no third copy
+
+
+def test_short_title_must_match_exactly():
+    tags = {"artiste": "Test Band", "album": "Gold Rush Stories", "titre": ""}
+    assert not m.correspond(tags, "Test Band", "Go")
+    assert m.correspond(dict(tags, album="Go"), "Test Band", "Go")
+
+
+class Answer(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+@pytest.mark.parametrize("body", [b"[1, 2]", b'"text"'])
+def test_answer_that_is_not_an_object(monkeypatch, body):
+    monkeypatch.setattr(m, "ouvre", lambda url: Answer(body))
+    with pytest.raises(ValueError):
+        m.json_de("https://archive.org/metadata/x")
+
+
+def test_wrong_field_types_do_not_lose_the_concert(monkeypatch):
+    files = [{"name": "a.mp3", "format": "VBR MP3", "bitrate": "lots", "size": []}, "junk"]
+    monkeypatch.setattr(m, "json_de", lambda url: {"metadata": {"title": "Show", "collection": 3}, "files": files})
+    _, titres = m.fiche("some-show")
+    assert [t["id"] for t in titres] == ["some-show/a.mp3"]
+    assert titres[0]["q"]["k"] == 0
+
+
+def test_answer_with_a_list_for_metadata_is_an_error_not_a_crash(monkeypatch, capsys):
+    monkeypatch.setattr(m, "json_de", lambda url: {"metadata": [1], "files": "x"})
+    with pytest.raises(SystemExit):
+        m.fiche("some-show")
+    assert json.loads(capsys.readouterr().out) == {"ok": False, "erreur": "not found"}

@@ -6,6 +6,8 @@ taches | annuler <n> | reprendre <n> | oublier <n> | populaires | dossier [<path
 """
 
 import ctypes
+import filecmp
+import importlib.util
 import hashlib
 import json
 import os
@@ -124,7 +126,25 @@ def ouvre(url, entetes=None, delai=30):
 
 def json_de(url):
     with ouvre(url) as r:
-        return json.loads(r.read(MAX_FICHE))
+        d = json.loads(r.read(MAX_FICHE))
+    if not isinstance(d, dict):
+        raise ValueError("bad response")
+    return d
+
+
+def objet(v):
+    return v if isinstance(v, dict) else {}
+
+
+def liste(v):
+    return v if isinstance(v, list) else []
+
+
+def entier(v):
+    try:
+        return int(float(v or 0))
+    except (ValueError, TypeError, OverflowError):
+        return 0
 
 
 def annee(d):
@@ -160,7 +180,8 @@ def chercher(texte, populaires=False):
     params = [("q", q), *(("fl[]", c) for c in champs), ("sort[]", "downloads desc"), ("rows", "40"), ("output", "json")]
     d = json_de("https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(params))
     out = []
-    for x in (d.get("response") or {}).get("docs") or []:
+    for x in liste(objet(d.get("response")).get("docs")):
+        x = objet(x)
         i = str(x.get("identifier") or "")
         if not ID.match(i):
             continue
@@ -198,7 +219,7 @@ def fiche(ident):
     if not ID.match(ident):
         echec("bad id")
     d = json_de("https://archive.org/metadata/" + ident)
-    md = d.get("metadata") or {}
+    md = objet(d.get("metadata"))
     if not md:
         echec("not found")
     cr = md.get("creator")
@@ -211,7 +232,7 @@ def fiche(ident):
         "sub": propre(cr, 120),
         "y": annee(md.get("date")),
         "lieu": propre(md.get("venue"), 120),
-        "art": vignette(ident, [str(f.get("format")) for f in d.get("files") or [] if isinstance(f, dict)]),
+        "art": vignette(ident, [str(f.get("format")) for f in liste(d.get("files")) if isinstance(f, dict)]),
         "licence": propre(md.get("licenseurl"), 300),
         "source": propre(md.get("source"), 300),
         "page": "https://archive.org/details/" + ident,
@@ -219,7 +240,7 @@ def fiche(ident):
     coll = md.get("collection")
     coll = coll if isinstance(coll, list) else [coll]
     entete["telechargeable"] = "stream_only" not in coll and str(md.get("access-restricted-item")).lower() != "true"
-    fichiers = [f for f in d.get("files") or [] if isinstance(f, dict)]
+    fichiers = [f for f in liste(d.get("files")) if isinstance(f, dict)]
     par_format = {}
     for f in fichiers:
         par_format.setdefault(str(f.get("format") or ""), []).append(f)
@@ -232,17 +253,8 @@ def fiche(ident):
         if os.path.splitext(nom)[1].lower() not in AUDIO:
             continue
         fmt = str(f.get("format") or "")
-        q = (
-            {"f": "FLAC", "b": 24}
-            if fmt == "24bit Flac"
-            else {"f": "FLAC"}
-            if fmt == "Flac"
-            else {"f": "MP3" if "MP3" in fmt else "Vorbis", "k": int(float(f.get("bitrate") or 0) or 0)}
-        )
-        try:
-            taille = int(f.get("size") or 0)
-        except ValueError:
-            taille = 0
+        q = {"f": "FLAC", "b": 24} if fmt == "24bit Flac" else {"f": "FLAC"} if fmt == "Flac" else {"f": "MP3" if "MP3" in fmt else "Vorbis", "k": entier(f.get("bitrate"))}
+        taille = entier(f.get("size"))
         titres.append(
             {
                 "src": "archive",
@@ -620,6 +632,10 @@ def achat(boutique, artiste, album):
         echec("no album")
     url = adresse_boutique(boutique, artiste, album)
     subprocess.Popen(["xdg-open", url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, cwd="/")
+    if importlib.util.find_spec("mutagen") is None:
+        # Without tags an arriving file cannot be recognised.
+        evenement("sans-tags", album, artiste)
+        sortir({"ok": True, "url": url, "guet": 0})
     dossier_prive(TACHES)
     d = lire_json(TACHES / "achat.json", None)
     if isinstance(d, dict):
@@ -654,24 +670,64 @@ def etiquettes(chemin):
     return {"artiste": g("albumartist") or g("artist"), "album": g("album"), "titre": g("title")}
 
 
+def proche(a, b, seuil):
+    """Equal, or one inside the other when both are long enough to mean something."""
+    return a == b or (min(len(a), len(b)) >= seuil and (a in b or b in a))
+
+
 def correspond(tags, artiste, album):
     if not tags:
         return False
     a, b = pli(re.sub(r"\W+", " ", album)).strip(), pli(re.sub(r"\W+", " ", tags["album"])).strip()
-    if not a or not b or not (a in b or b in a):
+    if not a or not b or not proche(a, b, 8):
         return False
     x, y = pli(artiste), pli(tags["artiste"])
-    return not x or not y or x in y or y in x
+    return not x or not y or proche(x, y, 4)
+
+
+def cree_exclusif(dossier, nom):
+    """An empty private file of this name, or "name (2)"...: nothing is overwritten."""
+    base, ext = os.path.splitext(nom)
+    for n in range(1, 1000):
+        cible = os.path.join(dossier, nom if n == 1 else "%s (%d)%s" % (base, n, ext))
+        try:
+            os.close(os.open(cible, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600))
+            return cible
+        except FileExistsError:
+            continue
+    raise OSError("too many files of the same name")
+
+
+def deja_la(source, dossier, nom):
+    """The file of this name, or a numbered one, that has the same bytes; "" if none."""
+    base, ext = os.path.splitext(nom)
+    for n in range(1, 1000):
+        cible = os.path.join(dossier, nom if n == 1 else "%s (%d)%s" % (base, n, ext))
+        if not os.path.lexists(cible):
+            return ""
+        if not os.path.islink(cible) and os.path.isfile(cible) and filecmp.cmp(source, cible, shallow=False):
+            return cible
+    return ""
 
 
 def importe_audio(chemin, artiste, album, dest):
     rep = os.path.join(dest, nom_sain(artiste or "Unknown artist"), nom_sain(album))
     os.makedirs(rep, mode=0o700, exist_ok=True)
-    final = os.path.join(rep, nom_sain(os.path.basename(chemin), 200))
+    nom = nom_sain(os.path.basename(chemin), 200)
+    meme = deja_la(chemin, rep, nom)
+    if meme:
+        return meme
+    final = cree_exclusif(rep, nom)
     tmp = final + ".part"
-    shutil.copyfile(chemin, tmp, follow_symlinks=False)
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, final)
+    try:
+        shutil.copyfile(chemin, tmp, follow_symlinks=False)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, final)
+    except OSError:
+        for reste in (tmp, final):
+            if os.path.lexists(reste):
+                os.unlink(reste)
+        raise
     return final
 
 
@@ -691,7 +747,7 @@ def importe_zip(chemin, artiste, album, dest):
         try:
             for i in voulus:
                 nom = nom_sain(i.filename.replace("\\", "/").rsplit("/", 1)[-1], 200)
-                cible = os.path.join(tmp, nom)
+                cible = cree_exclusif(tmp, nom)  # CD1/01 and CD2/01 are two tracks
                 with z.open(i) as src, open(cible, "wb", opener=lambda p, fl: os.open(p, fl | os.O_NOFOLLOW, 0o600)) as dst:
                     copie = 0
                     for bloc in iter(lambda: src.read(1 << 20), b""):
@@ -808,7 +864,7 @@ def prepare_dest_silencieux():
 def main():
     os.umask(0o077)
     a = sys.argv[1:]
-    if not a:
+    if not a or a[0] in ("-h", "--help"):
         print(__doc__)
         return
     q = a[0]
