@@ -37,9 +37,9 @@ only: the dark ground, the accent colour, the corner radii and the duration of
 motion are values matched to it. No code, image, icon or font of Cider or of
 Apple is included.
 
-The icon is drawn for Sillage. The lettering of the logo is set in
-[Inter](https://rsms.me/inter/) (SIL Open Font License 1.1) and saved as shapes;
-the font itself is not included.
+The mark, the icon and the letters of the name are drawn for Sillage. The line
+on the card for shared links is set in [Inter](https://rsms.me/inter/) (SIL Open
+Font License 1.1) and saved as shapes; the font itself is not included.
 
 The demo covers are drawn by `demo/covers.py`. The artists and albums in the
 screenshots are invented.

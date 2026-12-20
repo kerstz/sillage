@@ -7,15 +7,27 @@ are matched to [Cider](https://cider.sh), as a style reference.
 
 ## Brand
 
+*Sillage* is the French word for a wake, the trace that something leaves behind
+as it moves. The mark draws the wake of a sound: a source moves up and to the
+right, and its waves stay behind it. The circles have radii of 1, 2, 3 and so on,
+and they all touch at one point, which is the exact figure of a source that
+moves at the speed of sound.
+
 | Part | File | Note |
 | --- | --- | --- |
-| Icon | `assets/icon.svg`, `icon.png` | a S that opens into two trails, as the wake of a boat: *sillage* in French |
-| Wordmark | `assets/wordmark-dark.svg`, `-light.svg` | Inter SemiBold saved as shapes, so that it looks the same everywhere |
-| Card for shared links | `assets/social.svg`, `social.png` | 1280 by 640; icon, name, one line; no screenshot, so it does not age |
+| Mark | `assets/glyph.svg` | one colour; the source and two waves |
+| Icon | `assets/icon.svg`, `icon.png` | six circles; for 64 pixels and more |
+| Small icons | `contrib/desktop/icons` | drawn again with fewer, wider waves for 48 pixels and less |
+| Name | `assets/wordmark-dark.svg`, `-light.svg` | letters drawn for Sillage; the bowls of a, g and e are true circles, as in the mark |
+| Banner | `assets/banner-dark.svg`, `-light.svg` | the top of the README |
+| Card for shared links | `assets/social.svg`, `social.png` | 1280 by 640; no screenshot, so it does not age |
 
-The icon keeps the dark ground of the window, so that it is not taken for the
-icon of another music player. Its hairline edge keeps it visible on a dark page.
-Keep a quarter of its width free around it.
+In the file names, `dark` means for a dark page.
+
+- Keep a quarter of the icon's width free around it.
+- The name is at least 20 pixels high, the icon and the mark at least 16.
+- Do not turn the mark, stretch the name, set it over the waves or change the
+  reds.
 
 ## Tokens
 

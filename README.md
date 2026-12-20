@@ -1,13 +1,7 @@
-<br>
-
-<p align="center">
-  <img src="assets/icon.svg" width="128" alt="">
-</p>
-
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/wordmark-light.svg">
-    <img src="assets/wordmark-dark.svg" height="56" alt="Sillage">
+    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+    <img src="assets/banner-dark.svg" width="100%" alt="Sillage">
   </picture>
 </h1>
 
@@ -188,7 +182,8 @@ Thank you to the people who make the free software Sillage relies on:
   [FFmpeg](https://ffmpeg.org), [ImageMagick](https://imagemagick.org),
   [librsvg](https://gitlab.gnome.org/GNOME/librsvg) and Xvfb, for the tests and
   the pictures.
-- [Inter](https://rsms.me/inter/), the typeface of the logo.
+- [Inter](https://rsms.me/inter/), the typeface of the line on the card for shared
+  links.
 
 And to the bands and tapers who share their concerts on
 [archive.org](https://archive.org/details/etree).

@@ -4,8 +4,10 @@
 
 ### Design
 
-- A new mark, a doubled S drawn as a wake, with its wordmark and card for
-  shared links.
+- A new mark: a moving source of sound and the waves it leaves behind. With it
+  come an icon, a name in letters drawn for it, a banner and a card for shared
+  links.
+- `contrib/desktop` has a menu entry and icons from 16 to 512 pixels.
 - One accent, `#fa2d48`, on a `#121212` ground; radii of 10 and 16; 150 ms.
 - `scripts/regenerer-visuels.sh` rebuilds every picture.
 - New window: light sidebar in groups, large album header, quiet track lists,
