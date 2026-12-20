@@ -261,7 +261,7 @@ def lignes_ttml(ttml):
     if not isinstance(ttml, str) or not ttml or len(ttml) > 524288 or "<!DOCTYPE" in ttml or "<!ENTITY" in ttml:
         return {"synchro": False, "lignes": []}
     try:
-        racine = ET.fromstring(ttml)  # noqa: S314
+        racine = ET.fromstring(ttml)  # noqa: S314  # nosec B314 (DOCTYPE/ENTITY refused above, size capped)
     except ET.ParseError:
         return {"synchro": False, "lignes": []}
     out, synchro = [], False
