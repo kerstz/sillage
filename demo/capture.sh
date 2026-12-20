@@ -27,7 +27,7 @@ xvfb=$!
 for _ in $(seq 50); do [ -s "$tmp/display" ] && break; sleep 0.1; done
 n=$(cat "$tmp/display")
 
-# The pointer waits in the top left corner, so nothing is lit under it. Xvfb
+# The pointer waits in the top left corner, so no row is lit under it. Xvfb
 # keeps it inside 1280 by 1024, so it cannot wait outside the window.
 park() {
     DISPLAY=":$n" python3 -I - "$1" "$2" <<'PY'

@@ -7,7 +7,7 @@ import Quickshell
 // SILLAGE_THEME=light for the light set, SILLAGE_SCALE to enlarge,
 // SILLAGE_MOTION=0 to stop the transitions.
 //
-// The accent marks a state (what plays, where you are, the focus) and never a
+// The accent is for icons, what plays, the focus and the progress, never for a
 // text: at small sizes it would fall under a 4.5 to 1 contrast.
 Singleton {
     id: root

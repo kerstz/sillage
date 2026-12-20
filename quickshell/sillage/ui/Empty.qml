@@ -1,7 +1,7 @@
 import QtQuick
 import ".."
 
-// A page with nothing on it: what is missing, and one thing to do about it.
+// An empty page: what is missing, and one thing to do about it.
 Column {
     id: root
     property string icon: "note"

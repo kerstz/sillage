@@ -52,6 +52,6 @@ Item {
         anchors.fill: parent
         visible: root.tinted
         color: "#000000"
-        opacity: 0.6
+        opacity: 0.62
     }
 }

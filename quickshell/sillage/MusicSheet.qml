@@ -20,7 +20,7 @@ Rectangle {
     onShopsChanged: if (sheet.shops) shopsAway.restart()
     Timer { id: shopsAway; interval: 12000; onTriggered: sheet.shops = false }
 
-    // The sidebar, in three groups. A place with nothing to show is left out.
+    // The sidebar, in three groups. An empty place is left out.
     readonly property var places: {
         const first = [{ id: "home", icon: "home", label: Tr.tc("music", "Home"), count: -1 }];
         if (Music.query !== "")
@@ -93,7 +93,7 @@ Rectangle {
     }
 
     // An empty page: what is missing and the one thing to do about it.
-    function nothing(icon: string, text: string, action: string): var {
+    function blank(icon: string, text: string, action: string): var {
         const words = { library: Tr.t("Open the library"), live: Tr.t("Browse live recordings"),
                         all: Tr.t("Search everywhere"), field: Tr.t("Search again") };
         const can = action !== "live" || Sources.on("archive");
@@ -163,7 +163,7 @@ Rectangle {
             if (!out.some(b => (b.items && b.items.length) || b.type === "notice")) {
                 const loading = (A && MusicApple.signedIn && MusicApple.library === null) 
                     || (F && (MusicFiles.albums === null || MusicFiles.indexing));
-                out.push(loading ? { type: "notice", wait: true, text: Tr.t("Loading…") } : sheet.nothing("library", Tr.t("Your library is empty."), "live"));
+                out.push(loading ? { type: "notice", wait: true, text: Tr.t("Loading…") } : sheet.blank("library", Tr.t("Your library is empty."), "live"));
             }
         } else if (p === "playlists") {
             if (A) {
@@ -176,7 +176,7 @@ Rectangle {
                 if (pl.length) out.push({ title: Tr.t("My files"), type: "grid", items: pl });
             }
             if (!out.some(b => b.type === "grid" || b.type === "notice"))
-                out.push(sheet.nothing("playlist", Tr.t("No playlists yet."), "library"));
+                out.push(sheet.blank("playlist", Tr.t("No playlists yet."), "library"));
         } else if (p === "queue") {
             const s = Music.source;
             let items = [];
@@ -184,7 +184,7 @@ Rectangle {
             else if (s === "files") items = MusicFiles.queue;
             else items = Sources.byId(s)?.queue ?? [];
             if (items.length) out.push({ title: "", note: "", type: "rows", items: items, queue: true });
-            else out.push(sheet.nothing("queue", Tr.t("The queue is empty."), "library"));
+            else out.push(sheet.blank("queue", Tr.t("The queue is empty."), "library"));
         } else if (p === "search") {
             if (F) {
                 const r = MusicFiles.results;
@@ -219,7 +219,7 @@ Rectangle {
             const busy = (F && MusicFiles.results === null) || (A && MusicApple.state === "ready" && MusicApple.results === null)
                 || W.some(w => w.results === null) || (R && MusicArchive.results === null);
             if (busy) out.push({ type: "notice", wait: true, text: Tr.t("Loading…") });
-            else if (!out.some(b => b.items && b.items.length)) out.push(sheet.nothing("search", Tr.t("No results for %1.").replace("%1", Music.query), Music.filter === "all" ? "field" : "all"));
+            else if (!out.some(b => b.items && b.items.length)) out.push(sheet.blank("search", Tr.t("No results for %1.").replace("%1", Music.query), Music.filter === "all" ? "field" : "all"));
         } else if (p === "downloads") {
             out.push({ type: "dlfolder" });
             if (MusicArchive.folder !== "" && !MusicArchive.roomy)
@@ -228,7 +228,7 @@ Rectangle {
             const b = MusicArchive.buying;
             if (b && (b.guette || b.etat === "importe")) out.push({ type: "buying" });
             for (const t of MusicArchive.tasks.slice().reverse()) out.push({ type: "task", task: t });
-            if (!b && MusicArchive.tasks.length === 0) out.push(sheet.nothing("download", Tr.t("No downloads yet."), "live"));
+            if (!b && MusicArchive.tasks.length === 0) out.push(sheet.blank("download", Tr.t("No downloads yet."), "live"));
         } else if (p === "item") {
             const it = Music.item;
             if (it) {

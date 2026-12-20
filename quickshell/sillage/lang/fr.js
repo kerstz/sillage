@@ -114,7 +114,7 @@ var table = {
     "Lyrics": "Paroles",
     "Next": "Suivant",
     "No results for %1.": "Aucun résultat pour %1.",
-    "Nothing is playing.": "Rien en cours de lecture.",
+    "No song is playing.": "Rien en cours de lecture.",
     "Now playing": "En cours de lecture",
     "Open the library": "Ouvrir la bibliothèque",
     "Pause": "Pause",

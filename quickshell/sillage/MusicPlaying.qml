@@ -99,7 +99,7 @@ FocusScope {
         visible: root.now === null
         width: Math.min(root.width, Theme.px(440))
         icon: "note"
-        text: Tr.t("Nothing is playing.")
+        text: Tr.t("No song is playing.")
         actionText: Tr.t("Open the library")
         onActivated: Music.go("library")
     }
