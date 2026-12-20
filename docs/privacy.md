@@ -31,7 +31,7 @@ download that is still running goes on after the window is shut.
 
 To keep a source silent, turn it off in `~/.config/sillage/sources.json` (see
 [sources](sources.md)). With `"apple": false` the engine is never started and
-nothing is sent to Apple. With `"archive": false` searches are not sent to
+Sillage sends no request to Apple. With `"archive": false` searches are not sent to
 archive.org.
 
 Playing a local file sends no request. Searching with the "All" filter still

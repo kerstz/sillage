@@ -686,7 +686,7 @@ def correspond(tags, artiste, album):
 
 
 def cree_exclusif(dossier, nom):
-    """An empty private file of this name, or "name (2)"...: nothing is overwritten."""
+    """An empty private file of this name, or "name (2)"...: existing files are kept."""
     base, ext = os.path.splitext(nom)
     for n in range(1, 1000):
         cible = os.path.join(dossier, nom if n == 1 else "%s (%d)%s" % (base, n, ext))
