@@ -67,6 +67,31 @@ Sillage looks for the CDM of Chrome, Chromium, Brave or Vivaldi. To use another
 copy, set `SILLAGE_WIDEVINE` to its path. Without it, the window says so and
 local files keep working.
 
+## Settings
+
+Set the variables before `qs`, for example `SILLAGE_THEME=light qs -p ...`.
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `~/.config/sillage/sources.json` | which sources appear | Apple Music, files, archive.org |
+| `SILLAGE_THEME` | `light` | dark |
+| `SILLAGE_SCALE` | `0.75` to `2.5` | `1` |
+| `SILLAGE_MOTION` | `0` stops the transitions | on |
+| `SILLAGE_LANG` | `en`, `fr` | system language |
+| `SILLAGE_WIDEVINE` | path to a Widevine CDM | found in your browser |
+
+## Keyboard
+
+The search field has the focus when the window opens.
+
+| Key | What it does |
+| --- | --- |
+| Up, Down, then Enter | choose a row of the page, then play or open it |
+| Tab, then Enter or Space | go through the places, the covers and the buttons |
+| Left, Right | move the progress or the volume when it has the focus |
+| Space | play or pause, on the now playing page |
+| Escape | leave the now playing page, or close the window |
+
 ## Remove
 
 ```sh

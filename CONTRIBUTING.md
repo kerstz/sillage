@@ -19,7 +19,8 @@ demo/run.sh
 
 The demo runs with a fake engine and generated covers in a throwaway home
 folder. `demo/capture.sh` rebuilds the screenshots and needs Xvfb and
-ImageMagick.
+ImageMagick; `demo/social.sh` then draws the card shown on shared links and
+needs rsvg-convert. The look is described in [docs/design.md](docs/design.md).
 
 ## Rules
 

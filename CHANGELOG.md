@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Design
+
+- New window: light sidebar in groups, large album header, quiet track lists,
+  player above the foot of the page.
+- The now playing page covers the window and takes its colours from the cover.
+- Lyrics: the line being sung stays in place, a click on a line goes there.
+- Empty pages offer one thing to do, and loading shows a small spinner.
+- The focus is visible everywhere, and more of the window works from the keyboard.
+- `SILLAGE_MOTION=0` stops the transitions.
+- New pictures, at twice the size, and a shorter README.
+
 ## 0.1.0 - 2026-12-19
 
 First public version.
