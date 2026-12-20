@@ -19,10 +19,10 @@ Singleton {
     readonly property bool still: Quickshell.env("SILLAGE_MOTION") === "0"
 
     readonly property QtObject c: QtObject {
-        readonly property color accent:   root.light ? "#e0431f" : "#ff5533"
-        readonly property color bg:       root.light ? "#ffffff" : "#18181a"
-        readonly property color side:     root.light ? "#f5f5f7" : "#212124"
-        readonly property color raised:   root.light ? "#ffffff" : "#2b2b2f"
+        readonly property color accent:   "#fa2d48"
+        readonly property color bg:       root.light ? "#ffffff" : "#121212"
+        readonly property color side:     root.light ? "#f5f5f7" : "#1a1a1a"
+        readonly property color raised:   root.light ? "#ffffff" : "#242424"
         readonly property color stripe:   root.light ? "#06000000" : "#07ffffff"
         readonly property color surface2: root.light ? "#0d000000" : "#12ffffff"
         readonly property color surface3: root.light ? "#17000000" : "#20ffffff"
@@ -32,9 +32,9 @@ Singleton {
         readonly property color outline:  root.light ? "#17000000" : "#14ffffff"
         readonly property color track:    root.light ? "#21000000" : "#2effffff"
         readonly property color chosen:   root.light ? "#ffffff" : "#33ffffff"
-        readonly property color wash:     root.light ? "#1fe0431f" : "#29ff5533"
+        readonly property color wash:     root.light ? "#1ffa2d48" : "#29fa2d48"
         readonly property color play:     root.light ? "#1d1d1f" : "#f5f5f7"
-        readonly property color playInk:  root.light ? "#ffffff" : "#18181a"
+        readonly property color playInk:  root.light ? "#ffffff" : "#121212"
         readonly property color shade:    root.light ? "#2e000000" : "#80000000"
     }
 
@@ -49,12 +49,11 @@ Singleton {
         readonly property int display: root.px(34)
     }
 
-    // Two radii and the pill. A thumbnail is too small for the first one.
+    // Two radii and the pill: 10 for covers, rows and fields, 16 for panels.
     readonly property QtObject r: QtObject {
         readonly property int pill: 999
         readonly property int panel: root.px(16)
         readonly property int card: root.px(10)
-        readonly property int thumb: root.px(6)
     }
 
     readonly property QtObject z: QtObject {
@@ -69,6 +68,5 @@ Singleton {
     }
 
     readonly property int fast: root.still ? 0 : 150
-    readonly property int slow: root.still ? 0 : 250
     readonly property int ease: Easing.OutCubic
 }

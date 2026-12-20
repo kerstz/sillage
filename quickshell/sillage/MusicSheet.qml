@@ -624,7 +624,7 @@ Rectangle {
                                 glide.to = Math.max(first, Math.min(last, contentX + d * by));
                                 glide.restart();
                             }
-                            NumberAnimation { id: glide; target: shelf; property: "contentX"; duration: Theme.slow; easing.type: Theme.ease }
+                            NumberAnimation { id: glide; target: shelf; property: "contentX"; duration: Theme.fast; easing.type: Theme.ease }
                             delegate: MusicTile {
                                 id: one
                                 required property var modelData
@@ -798,7 +798,7 @@ Rectangle {
                             MusicCover {
                                 Layout.preferredWidth: Theme.px(48)
                                 Layout.preferredHeight: Theme.px(48)
-                                radius: Theme.r.thumb
+                                radius: Theme.r.card
                                 source: tk.t.art ?? ""
                                 kind: "album"
                                 load: 128
@@ -830,7 +830,7 @@ Rectangle {
                                         radius: height / 2
                                         width: tk.size > 0 ? parent.width * Math.min(1, tk.got / tk.size) : 0
                                         color: Theme.c.accent
-                                        Behavior on width { NumberAnimation { duration: Theme.slow } }
+                                        Behavior on width { NumberAnimation { duration: Theme.fast } }
                                     }
                                 }
                             }
@@ -865,7 +865,7 @@ Rectangle {
                             MusicCover {
                                 Layout.preferredWidth: Theme.px(48)
                                 Layout.preferredHeight: Theme.px(48)
-                                radius: Theme.r.thumb
+                                radius: Theme.r.card
                                 source: ""
                                 kind: "album"
                             }
@@ -1052,7 +1052,7 @@ Rectangle {
             radius: width / 2
             color: Theme.c.onFaint
             opacity: list.moving && list.visibleArea.heightRatio < 1 ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
         }
 
         // The list fades out under the player, so no text is cut by its edge.
@@ -1085,6 +1085,6 @@ Rectangle {
         enabled: sheet.over
         opacity: sheet.over ? 1 : 0
         onClosed: sheet.closePlaying()
-        Behavior on opacity { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
     }
 }

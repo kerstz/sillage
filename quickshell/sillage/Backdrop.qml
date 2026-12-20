@@ -13,7 +13,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.tinted ? "#1c1c1f" : Theme.c.bg
+        color: root.tinted ? "#1a1a1a" : Theme.c.bg
     }
     Image {
         id: small

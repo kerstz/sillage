@@ -92,7 +92,7 @@ Item {
         name: Tr.t("Play")
         filled: true
         fill: "#f5f5f7"
-        ink: "#18181a"
+        ink: "#121212"
         size: Theme.px(36)
         onActivated: root.kind === "album" || root.kind === "playlist" ? Music.playWhole(root.item, false) : root.activated()
         Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }

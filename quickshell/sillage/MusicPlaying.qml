@@ -113,7 +113,7 @@ FocusScope {
         anchors.verticalCenter: parent.verticalCenter
         x: root.words ? Math.max(Theme.px(64), root.width * 0.28 - width / 2) : (root.width - width) / 2
         spacing: 0
-        Behavior on x { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+        Behavior on x { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
 
         Item {
             Layout.alignment: Qt.AlignHCenter
@@ -122,7 +122,7 @@ FocusScope {
             Layout.bottomMargin: Theme.px(24)
             // A paused title steps back a little.
             scale: Music.playing ? 1 : 0.94
-            Behavior on scale { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+            Behavior on scale { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
             Shadow { anchors.fill: parent; drop: Theme.px(18); radius: Theme.r.card; strength: 0.5 }
             MusicCover {
                 anchors.fill: parent
@@ -231,7 +231,7 @@ FocusScope {
         id: words
         visible: opacity > 0
         opacity: root.words ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
         x: main.x + main.width + Theme.px(72)
         width: root.width - x - Theme.px(64)
         anchors.top: parent.top
@@ -249,7 +249,7 @@ FocusScope {
         preferredHighlightBegin: height * 0.4 - Theme.px(24)
         preferredHighlightEnd: height * 0.4 + Theme.px(24)
         highlightRangeMode: root.synced ? ListView.ApplyRange : ListView.NoHighlightRange
-        highlightMoveDuration: Theme.slow
+        highlightMoveDuration: Theme.fast
         currentIndex: Math.max(0, root.sung)
         delegate: Label {
             id: line
@@ -266,7 +266,7 @@ FocusScope {
             font.weight: Font.Bold
             color: root.ink
             opacity: line.weight * line.edge
-            Behavior on weight { NumberAnimation { duration: Theme.slow; easing.type: Theme.ease } }
+            Behavior on weight { NumberAnimation { duration: Theme.fast; easing.type: Theme.ease } }
             MouseArea {
                 anchors.fill: parent
                 enabled: root.synced

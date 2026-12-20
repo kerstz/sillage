@@ -67,7 +67,7 @@ Rectangle {
             visible: !root.numbered
             Layout.preferredWidth: Theme.px(40)
             Layout.preferredHeight: Theme.px(40)
-            radius: (root.item?.kind ?? "") === "artist" ? width / 2 : Theme.r.thumb
+            radius: (root.item?.kind ?? "") === "artist" ? width / 2 : Theme.r.card
             source: root.item?.art ?? ""
             kind: root.item?.kind ?? "song"
             load: 120

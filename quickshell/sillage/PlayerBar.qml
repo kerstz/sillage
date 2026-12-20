@@ -48,7 +48,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Theme.px(48)
             height: width
-            radius: Theme.r.thumb
+            radius: Theme.r.card
             source: Music.now?.art ?? ""
             load: 160
             scale: open.containsMouse ? 1.04 : 1
