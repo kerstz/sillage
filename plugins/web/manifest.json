@@ -1,0 +1,7 @@
+{
+  "api": 1,
+  "sources": [
+    { "id": "youtube", "name": "YouTube", "component": "WebSource.qml", "properties": { "provider": "youtube" } },
+    { "id": "soundcloud", "name": "SoundCloud", "component": "WebSource.qml", "properties": { "provider": "soundcloud" } }
+  ]
+}
