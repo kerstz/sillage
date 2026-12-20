@@ -2,6 +2,7 @@
 """A stand-in for the engine: same socket, same protocol, invented data, no network, no sound.
 
 FAKE_SIGNED_OUT=1 starts signed out. FAKE_DELAY=seconds delays "ready".
+FAKE_LYRICS=0 sends no words.
 FAKE_COVERS names the folder written by covers.py."""
 
 import json
@@ -80,7 +81,7 @@ clients = {}
 
 
 def snap():
-    return dict(state, expire=False, cdm=True, en_line=True)
+    return dict(state, expire=False, cdm=True, en_ligne=True)
 
 
 def load(i):
@@ -172,9 +173,9 @@ def answer(c, cmd, a):
     if cmd == "ajouter":
         return snap()
     if cmd == "paroles":
-        if not SIGNED_IN:
-            return {"synchro": False, "lines": []}
-        return {"synchro": True, "lines": [{"t": 2.0 + 4 * i, "l": line} for i, line in enumerate(LYRICS)]}
+        if not SIGNED_IN or os.environ.get("FAKE_LYRICS") == "0":
+            return {"synchro": False, "lignes": []}
+        return {"synchro": True, "lignes": [{"t": 60.0 + 5 * i, "l": line} for i, line in enumerate(LYRICS)]}
     if cmd == "note":
         return {"aime": True}
     if cmd == "aimer":
