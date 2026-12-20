@@ -186,13 +186,16 @@ Singleton {
         const name = [title, who].filter(x => x !== "").join(", ");
         let head = "", body = "";
         if (e.genre === "fini") { head = Tr.t("Downloaded"); body = Tr.t("%1 is in My files.").replace("%1", name); }
-        else if (e.genre === "erreur") { head = Tr.t("Download stopped"); body = Tr.t("%1: open Music to resume it.").replace("%1", name); }
+        else if (e.genre === "erreur") { head = Tr.t("Download stopped"); body = Tr.t("%1: open Sillage to resume it.").replace("%1", name); }
         else if (e.genre === "importe") { head = Tr.t("Added to My files"); body = name; }
+        else if (e.genre === "sans-tags") { head = Tr.t("No automatic import"); body = Tr.t("Mutagen is not installed: add %1 to your folder yourself.").replace("%1", name); }
         if (e.genre === "fini" || e.genre === "importe") MusicFiles.lastIndex = 0;
         if (root.watching) { root.loadTasks(); if (e.genre !== "erreur") MusicFiles.wake(); }
         if (head !== "")
-            Quickshell.execDetached(["notify-send", "-a", Tr.t("Music"), "-i", "folder-download",
-                                     "-h", "string:x-canonical-private-synchronous:sillage-download", head, body]);
+            // "--": a title starting with "-" is not an option; the body is read as markup.
+            Quickshell.execDetached(["notify-send", "-a", "Sillage", "-i", "folder-download",
+                                     "-h", "string:x-canonical-private-synchronous:sillage-download", "--", head,
+                                     body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")]);
     }
     FileView {
         id: events

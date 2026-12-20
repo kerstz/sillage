@@ -367,7 +367,7 @@ Rectangle {
                 Label {
                     Layout.leftMargin: Theme.px(10)
                     Layout.topMargin: Theme.px(6)
-                    text: Tr.t("Music")
+                    text: Tr.t("Sillage")
                     font.family: Theme.f.sans
                     font.pixelSize: Theme.px(22)
                     font.weight: Font.DemiBold
