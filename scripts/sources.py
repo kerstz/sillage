@@ -67,6 +67,9 @@ def plugins(root, on):
 
 
 def main():
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__.strip())
+        return
     root = sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "plugins"
     on = enabled(config_home() / "sources.json")
     print(json.dumps({"enabled": on, "plugins": plugins(root, on)}))

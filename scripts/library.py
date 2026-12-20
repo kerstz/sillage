@@ -3,10 +3,12 @@
 
 Usage: library.py reglages | dossier <path> | indexer | accueil | albums | titres | listes | album <id> |
 liste <id> | chercher <text> | paroles <id> | artistes | artiste <id> | noter <id> | reprise | lecteur | volume <0-100>
+SILLAGE_MUTE=1 starts the player without sound.
 """
 
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -15,11 +17,14 @@ import socket
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
+# Without Mutagen files are indexed by their names and folders, without tags or covers.
+MUTAGEN = importlib.util.find_spec("mutagen") is not None
 DONNEES = Path(os.environ.get("SILLAGE_DONNEES") or Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "sillage")
 CACHE = Path(os.environ.get("SILLAGE_CACHE") or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "sillage")
 COURSE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/nonexistent") / "sillage"
@@ -98,11 +103,14 @@ def dossier_prive(d):
 
 def ecrire(chemin, contenu):
     dossier_prive(chemin.parent)
-    tmp = chemin.with_name(chemin.name + ".tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(fd, "wb") as f:
-        f.write(contenu if isinstance(contenu, bytes) else contenu.encode())
-    os.replace(tmp, chemin)
+    fd, tmp = tempfile.mkstemp(dir=chemin.parent, prefix=chemin.name + ".")  # 0600, one per writer
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(contenu if isinstance(contenu, bytes) else contenu.encode())
+        os.replace(tmp, chemin)
+    finally:
+        if os.path.lexists(tmp):
+            os.unlink(tmp)
 
 
 def lire_json(chemin, defaut):
@@ -161,6 +169,8 @@ def qualite(audio, ext, taille):
 
 
 def etiquettes(chemin):
+    if not MUTAGEN:
+        return None
     import mutagen
 
     try:
@@ -192,12 +202,14 @@ def nombre(v):
 def lire_piste(chemin, rel, st):
     ext = os.path.splitext(chemin)[1].lower()
     a = etiquettes(chemin)
-    if a is None or getattr(a, "info", None) is None:
+    if MUTAGEN and (a is None or getattr(a, "info", None) is None):
         return None
     q, duree = qualite(a, ext, st.st_size)
     titre = tag(a, "title") or propre(os.path.splitext(os.path.basename(chemin))[0])
     artiste = tag(a, "artist")
     if not artiste and rel.startswith("/"):
+        artiste = propre(os.path.basename(os.path.dirname(os.path.dirname(chemin))))
+    if not artiste and not MUTAGEN and rel.count(os.sep) >= 2:
         artiste = propre(os.path.basename(os.path.dirname(os.path.dirname(chemin))))
     return {
         "m": st.st_mtime_ns,
@@ -219,6 +231,8 @@ def image_ok(octets):
 
 
 def pochette_integree(chemin):
+    if not MUTAGEN:
+        return None
     import mutagen
 
     try:
@@ -285,7 +299,7 @@ def indexer():
     roots = racines()
     if not roots:
         sortir({"ok": True, "dossier": dossier, "existe": False, "titres": 0, "albums": 0})
-    cle_racines = "|".join(r for r, _ in roots)
+    cle_racines = "|".join(r for r, _ in roots) + ("" if MUTAGEN else "|no-tags")  # read again once installed
     resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
     debut = time.monotonic()
     idx = charger_index()
@@ -365,6 +379,7 @@ def indexer():
             "ok": True,
             "dossier": dossier,
             "existe": existe,
+            "tags": MUTAGEN,
             "titres": sum(1 for p in nouvelles.values() if not p.get("x")),
             "lus": lus,
             "albums": len(vus),
@@ -648,7 +663,7 @@ def lecteur():
         "--title=Sillage",
         "--input-ipc-server=" + str(PRISE),
     ]
-    if os.environ.get("SILLAGE_MUET") == "1":
+    if "1" in (os.environ.get("SILLAGE_MUTE"), os.environ.get("SILLAGE_MUET")):
         args.append("--ao=null")
     if MPRIS.is_file() and os.environ.get("SILLAGE_SANS_MPRIS") != "1":
         args.append("--script=" + str(MPRIS))
@@ -668,7 +683,7 @@ def noter(tid):
 
 def main():
     a = sys.argv[1:]
-    if not a:
+    if not a or a[0] in ("-h", "--help"):
         print(__doc__)
         return
     quoi = a[0]
@@ -739,4 +754,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except OSError as e:  # disk full, unexpected file type: the window reads JSON
+        echec("cannot write or read: " + (e.strerror or "error"))

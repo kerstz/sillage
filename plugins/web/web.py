@@ -108,7 +108,7 @@ def player_command(socket_path):
     mpris = "/usr/lib/mpv-mpris/mpris.so"
     if os.path.isfile(mpris):
         command.append("--script=" + mpris)
-    if os.environ.get("SILLAGE_MUTE") == "1":
+    if "1" in (os.environ.get("SILLAGE_MUTE"), os.environ.get("SILLAGE_MUET")):
         command.append("--ao=null")
     return command
 

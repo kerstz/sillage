@@ -96,7 +96,7 @@ Singleton {
             root.indexing = false;
             root.lastIndex = Date.now();
             if (!d || !d.ok) { root.error = d?.erreur ?? Tr.t("The index could not be read."); return; }
-            root.error = "";
+            root.error = d.tags === false ? Tr.t("Mutagen is not installed: titles come from file names.") : "";
             root.folder = d.dossier ?? "";
             root.folderExists = d.existe === true;
             root.count = d.titres ?? 0;

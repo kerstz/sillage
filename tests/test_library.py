@@ -140,3 +140,21 @@ def test_changer_de_dossier_garde_les_autres_reglages(env):
     autre.mkdir()
     run("dossier", str(autre))
     assert json.loads(f.read_text()) == {"dossier": str(autre), "telechargements": str(tmp / "dl")}
+
+
+def test_write_error_is_answered_in_json(env):
+    run, tmp, _ = env
+    (tmp / "donnees" / "volume").mkdir()  # the file cannot be replaced
+    d = run("volume", "50", ok=False)
+    assert d["ok"] is False and d["erreur"]
+    assert [p.name for p in (tmp / "donnees").glob("volume.*")] == []  # no temporary file left
+
+
+def test_index_without_mutagen(env):
+    run, tmp, _ = env
+    code = "import sys, runpy; sys.modules['mutagen'] = None; sys.argv = [sys.argv[1], 'indexer']; runpy.run_path(sys.argv[0], run_name='__main__')"
+    env_ = {"PATH": "/usr/bin", "HOME": str(tmp / "home"), "SILLAGE_DONNEES": str(tmp / "donnees"), "SILLAGE_CACHE": str(tmp / "cache")}
+    r = subprocess.run([sys.executable, "-I", "-c", code, str(SCRIPT)], env=env_, capture_output=True, text=True, timeout=60)
+    d = json.loads(r.stdout.strip().splitlines()[-1])
+    assert d["ok"] and d["tags"] is False and d["titres"] > 0, r.stderr
+    assert run("indexer")["tags"] is True  # installed again: everything is read with tags
