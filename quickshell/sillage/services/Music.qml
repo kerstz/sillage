@@ -109,7 +109,7 @@ Singleton {
     // ── Picking up where it was ──────────────────────────────────────
     // The last list played from the files or Apple Music, the place in it and
     // the volume, kept by library.py in a private file (0600). After a shell
-    // restart or a reboot it shows paused (sheet, wallpaper widget), and play
+    // restart or a reboot it shows paused in the window, and play
     // goes on from there. Read once, a few seconds after the shell starts;
     // written when the title changes, on pause, and once a minute while playing.
     property var played: null
@@ -298,8 +298,8 @@ Singleton {
     }
 
     // playerctld follows the last player that played, so the media keys
-    // (playerctl) reach the right one of Apple's engine, the files' mpv and
-    // Started by the session bus (D-Bus activation), once.
+    // (playerctl) reach the right one: Apple's engine, the files' mpv or a
+    // plugin's. It is started by the session bus (D-Bus activation), once.
     property bool keysTold: false
 
     function claim(src: string): void {

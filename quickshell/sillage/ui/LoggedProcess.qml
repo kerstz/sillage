@@ -32,17 +32,6 @@ Process {
         const c = root.command;
         if (!c || c.length === 0)
             return "process";
-        // ["sh", "-c", script, name, ...]: the script is noise. The name
-        // after it is what the call site chose to call the thing.
-        if (c[0] === "sh" || c[0] === "bash") {
-            if (c.length > 3)
-                return String(c[3]);
-            // No name passed. The first word of the script beats "sh",
-            // which does not say what failed.
-            const first = String(c[2] ?? "").trim().split(/\s+/)[0] ?? "";
-            return first.length > 0 && first.length <= 24
-                ? first : String(c[0]);
-        }
         return String(c[0]);
     }
 
