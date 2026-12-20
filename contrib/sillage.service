@@ -8,6 +8,9 @@ After=graphical-session.target
 [Service]
 ExecStart=/usr/bin/qs -p %h/.config/quickshell/sillage/sillage
 Restart=on-failure
+# Programs started from here (engine, mpv, a browser for a shop link) cannot
+# gain privileges. Stricter sandboxing would also apply to that browser.
+NoNewPrivileges=yes
 
 [Install]
 WantedBy=graphical-session.target
