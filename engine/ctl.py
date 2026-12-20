@@ -13,6 +13,10 @@ import socket
 import sys
 import time
 
+a = sys.argv[1:]
+if not a or a[0] in ("-h", "--help"):
+    print(__doc__.strip())
+    sys.exit(0 if a else 2)
 prise = os.environ.get("SILLAGE_SOCKET")
 if not prise:
     run = os.environ.get("XDG_RUNTIME_DIR")
@@ -21,7 +25,10 @@ if not prise:
     prise = os.path.join(run, "sillage", "apple.sock")
 s = socket.socket(socket.AF_UNIX)
 s.settimeout(30)
-s.connect(prise)
+try:
+    s.connect(prise)
+except OSError as e:
+    sys.exit("ctl.py: no engine on %s (%s). Open the Sillage window first." % (prise, e.strerror or e))
 f = s.makefile("rwb", buffering=0)
 
 
@@ -40,14 +47,13 @@ def lire_jusqua(identifiant, fin):
         print(json.dumps(d, ensure_ascii=False))
 
 
-a = sys.argv[1:]
 n = 0
 while a:
     x = a.pop(0)
     if x == "--attend":
         time.sleep(float(a.pop(0)))
     elif x == "--ecoute":
-        f.write(b'{"cmd":"abonner","id":0}\n')
+        f.write(b'{"cmd":"abonner","rid":0}\n')
         fin = time.time() + float(a.pop(0))
         while time.time() < fin:
             s.settimeout(max(0.1, fin - time.time()))
@@ -61,7 +67,7 @@ while a:
     else:
         n += 1
         m = json.loads(x)
-        m["id"] = n
+        m["rid"] = n  # "id" is an argument of several commands; the answer echoes rid as "id"
         f.write(json.dumps(m).encode() + b"\n")
         d = lire_jusqua(n, time.time() + 40)
         print(json.dumps(d, ensure_ascii=False))
