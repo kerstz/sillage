@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Sillage
+GenericName=Music player
+GenericName[fr]=Lecteur de musique
+Comment=Apple Music and your own music files in one window
+Comment[fr]=Apple Music et vos fichiers dans une seule fenêtre
+Exec=sh -c "exec qs -p \\"\\$HOME/.config/quickshell/sillage/sillage\\""
+Icon=sillage
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;album;playlist;flac;musique;chanson;
