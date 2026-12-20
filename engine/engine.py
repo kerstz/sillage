@@ -74,10 +74,10 @@ INIT = r"""(function(){ if(window.__sg) return 'deja';
     kbps:mk.bitrate||null,apercu:!mk.isAuthorized||!!mk.previewOnly,en_ligne:navigator.onLine}; };
  E.lie=function(){ const mk=MusicKit.getInstance(); if(E.lie_ok) return; E.lie_ok=1;
    ['playbackStateDidChange','nowPlayingItemDidChange','queueItemsDidChange','queuePositionDidChange','playbackVolumeDidChange',
-    'shuffleModeDidChange','repeatModeDidChange','authorizationStatusDidChange'].forEach(n=>mk.addEventListener(n,()=>{console.debug('\x01EOV'+JSON.stringify(E.snap()))}));
-   ['online','offline'].forEach(n=>window.addEventListener(n,()=>{console.debug('\x01EOV'+JSON.stringify(E.snap()))}));
-   mk.addEventListener('mediaPlaybackError',e=>{console.debug('\x01EOE'+String((e&&(e.errorCode||e.name||e.message))||'lecture').slice(0,80))});
-   setInterval(()=>{ if(mk.playbackState===2) console.debug('\x01EOP'+mk.currentPlaybackTime+'\t'+mk.currentPlaybackDuration) },1000); };
+    'shuffleModeDidChange','repeatModeDidChange','authorizationStatusDidChange'].forEach(n=>mk.addEventListener(n,()=>{console.debug('\x01SGV'+JSON.stringify(E.snap()))}));
+   ['online','offline'].forEach(n=>window.addEventListener(n,()=>{console.debug('\x01SGV'+JSON.stringify(E.snap()))}));
+   mk.addEventListener('mediaPlaybackError',e=>{console.debug('\x01SGE'+String((e&&(e.errorCode||e.name||e.message))||'lecture').slice(0,80))});
+   setInterval(()=>{ if(mk.playbackState===2) console.debug('\x01SGP'+mk.currentPlaybackTime+'\t'+mk.currentPlaybackDuration) },1000); };
  E.liste=async function(chemin,params,max){ const mk=MusicKit.getInstance(); let out=[]; let p=chemin; let q=params||{};
    for(let i=0;i<max&&p;i++){ const r=await mk.api.music(p,q); const d=(r.data&&r.data.data)||[]; out=out.concat(d);
      p=r.data&&r.data.next?String(r.data.next).replace(/^\//,''):null; q={}; }
@@ -719,8 +719,8 @@ class Moteur(QObject):
         t.start(25000)
         self.attente[i] = (client, idc, t, cmd)
         code = (
-            "(async()=>{try{%s const A=%s;const r=await (async()=>{%s})();console.debug('\\x01EOR%s\\t'+JSON.stringify({ok:true,data:r}))}"
-            "catch(e){console.debug('\\x01EOR%s\\t'+JSON.stringify({ok:false,erreur:String((e&&e.message)||e).slice(0,200)}))}})()"
+            "(async()=>{try{%s const A=%s;const r=await (async()=>{%s})();console.debug('\\x01SGR%s\\t'+JSON.stringify({ok:true,data:r}))}"
+            "catch(e){console.debug('\\x01SGR%s\\t'+JSON.stringify({ok:false,erreur:String((e&&e.message)||e).slice(0,200)}))}})()"
         ) % (JS, json.dumps(a), CMDS[cmd][1], i, i)
         self.page.runJavaScript(code)
 

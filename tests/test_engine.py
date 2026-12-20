@@ -1,6 +1,7 @@
 """engine.py: pure functions (TTML lyrics, clock, arguments, country, Widevine). No network, no page."""
 
 import importlib.util
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -104,3 +105,11 @@ def test_only_apple_cookies_persist():
     assert m.cookie_autorise(cookie("music.apple.com")) is True
     assert m.cookie_autorise(cookie("apple.com.example.net")) is False
     assert m.cookie_autorise(cookie("notapple.com")) is False
+
+
+def test_page_messages_carry_the_marker_python_expects():
+    source = (Path(__file__).resolve().parent.parent / "engine" / "engine.py").read_text(encoding="utf-8")
+    name = re.search(r'^MARQUE = "\\x01(\w+)"', source, re.M).group(1)
+    sent = re.findall(r"console\.debug\('\\{1,2}x01(\w+)", source)
+    assert len(sent) == source.count("console.debug(") > 0
+    assert all(tag.startswith(name) and tag[len(name) :] in ("V", "E", "P", "R") for tag in sent)
