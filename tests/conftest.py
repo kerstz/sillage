@@ -63,7 +63,7 @@ def music_files(tmp_path_factory):
     tone(ferry / "03 Last Train North.flac", 8, hi, 96000, title="Last Train North", artist="Harbour Lights", album="Night Ferry", track=3)
     (ferry / "03 Last Train North.lrc").write_text(LRC)
     tone(weather / "01 Slow Weather.m4a", 4, ("-c:a", "alac", "-sample_fmt", "s16p"), title="Slow Weather", artist="Mira Solane", album="Slow Weather", track=1)
-    tone(weather / "02 Paper Moons.m4a", 20, ("-c:a", "aac", "-b:a", "256k"), title="Paper Moons", artist="Mira Solane", album="Slow Weather", track=2)
+    tone(weather / "02 Paper Moons.m4a", 20, ("-c:a", "aac", "-ac", "2", "-b:a", "256k"), title="Paper Moons", artist="Mira Solane", album="Slow Weather", track=2)
     tone(misc / "Copper Rooms.mp3", 4, title="Copper Rooms", artist="The Long Field", album="Misc")
     tone(misc / "Seven Streets.opus", 3)
     tone(misc / "plain.wav", 3)

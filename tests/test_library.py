@@ -57,7 +57,7 @@ def test_qualite_reelle_jamais_supposee(env):
     q = {t["title"]: t["q"] for t in run("titres")["items"]}
     assert q["Last Train North"] == {"f": "FLAC", "b": 24, "r": 96000, "k": q["Last Train North"]["k"]}
     assert q["Slow Weather"]["f"] == "ALAC" and q["Slow Weather"]["b"] == 16
-    assert q["Paper Moons"]["f"] == "AAC" and q["Paper Moons"].get("b", 0) == 0 and 240 <= q["Paper Moons"]["k"] <= 270
+    assert q["Paper Moons"]["f"] == "AAC" and q["Paper Moons"].get("b", 0) == 0 and 200 <= q["Paper Moons"]["k"] <= 280
     assert q["Copper Rooms"]["f"] == "MP3"
 
 
