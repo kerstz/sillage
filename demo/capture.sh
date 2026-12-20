@@ -44,9 +44,9 @@ x.XSync(d, 0)
 PY
 }
 
-# The grounds: black with a trace of the accent behind the window, or pale grey.
-magick -size "${W}x${H}" xc:black \( -size "${W}x${H}" radial-gradient:'#ff5533-#000000' -evaluate multiply 0.16 \) \
-    -compose screen -composite "$tmp/dark.png"
+# The grounds behind the window: flat black, or pale grey.
+# PNG24: a plain black ground would be grey-only and drain the window of colour.
+magick -size "${W}x${H}" xc:black "PNG24:$tmp/dark.png"
 magick -size "${W}x${H}" xc:'#f5f5f7' "$tmp/light.png"
 magick -size "${w}x${h}" xc:black -fill white -draw "roundrectangle 0,0 $((w - 1)),$((h - 1)) 32,32" "$tmp/mask.png"
 

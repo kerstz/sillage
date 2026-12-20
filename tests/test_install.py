@@ -27,6 +27,7 @@ def files(folder):
 def test_lists_match_the_checkout():
     assert listed("MODULE_FILES") == files(ROOT / "quickshell" / "sillage")
     shipped = {f"{top}/{f}" for top in ("engine", "scripts", "plugins") for f in files(ROOT / top)}
+    shipped -= {"scripts/regenerer-visuels.sh"}  # rebuilds the pictures of the checkout
     assert listed("DATA_FILES") == shipped | {"LICENSE", "NOTICE.md"}
 
 
