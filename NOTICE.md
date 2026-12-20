@@ -23,6 +23,12 @@ Sillage does not include these. You install them yourself.
 | Mutagen | GPL-2.0-or-later |
 | Widevine CDM | proprietary, by Google, shipped with your browser |
 
+Sillage's own code is under the MIT licence. `scripts/library.py` and
+`scripts/archive.py` import Mutagen, which is GPL-2.0-or-later: when they run
+with Mutagen, or if you distribute them together with it, the combination is
+subject to the terms of the GPL. Both scripts also run without it, with fewer
+features.
+
 ## Design
 
 The interface follows the general look of current music applications. No code,
