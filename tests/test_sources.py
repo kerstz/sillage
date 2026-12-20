@@ -150,3 +150,8 @@ def test_source_folder_is_private(config, tmp_path, monkeypatch):
     finally:
         os.umask(old)
     assert seen and target.parent.stat().st_mode & 0o777 == 0o700
+
+
+def test_endless_output_is_cut():
+    with pytest.raises(ValueError):
+        web.bounded_output(["yes"], 20, 100_000)

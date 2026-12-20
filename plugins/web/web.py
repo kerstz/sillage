@@ -13,10 +13,13 @@ import json
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 SEARCH = {"youtube": "ytsearch20:", "soundcloud": "scsearch20:"}
 HOSTS = ("https://www.youtube.com/", "https://youtube.com/", "https://youtu.be/", "https://soundcloud.com/", "https://api.soundcloud.com/", "https://api-v2.soundcloud.com/")
+
+MAX_OUTPUT = 8_000_000
 
 
 def config_home():
@@ -69,18 +72,33 @@ def search_command(provider, text):
     return [*command, "--", SEARCH[provider] + text]
 
 
+def bounded_output(command, seconds, limit):
+    """(exit code, stdout) reading at most limit bytes; a longer or slower program is killed."""
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as p:
+        timer = threading.Timer(seconds, p.kill)
+        timer.start()
+        try:
+            out = p.stdout.read(limit + 1)
+            if len(out) > limit:
+                p.kill()
+                raise ValueError("output too long")
+        finally:
+            timer.cancel()
+    return p.returncode, out
+
+
 def search(provider, text):
     text = clean(text, 200)
     if not text:
         return {"ok": True, "items": []}
     try:
-        run = subprocess.run(search_command(provider, text), capture_output=True, timeout=45, check=False)
-        entries = json.loads(run.stdout[:8_000_000])["entries"]
-        if run.returncode != 0 or not isinstance(entries, list):
+        code, out = bounded_output(search_command(provider, text), 45, MAX_OUTPUT)
+        entries = json.loads(out)["entries"]
+        if code != 0 or not isinstance(entries, list):
             raise ValueError
     except FileNotFoundError:
         return {"ok": False, "error": "yt-dlp is not installed"}
-    except (subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError):
         return {"ok": False, "error": "search failed"}
     return {"ok": True, "items": [i for i in map(item, entries) if i]}
 
