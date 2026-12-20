@@ -14,7 +14,7 @@ Singleton {
     readonly property bool light: Quickshell.env("SILLAGE_THEME") === "light"
 
     readonly property QtObject c: QtObject {
-        readonly property color accent:   "#fa2d48"
+        readonly property color accent:   root.light ? "#e0431f" : "#ff5533"
         readonly property color bg:       root.light ? "#ffffff" : "#121212"
         readonly property color surface:  root.light ? "#f5f5f7" : "#1c1c1e"
         readonly property color surface2: root.light ? "#0a000000" : "#0fffffff"
@@ -24,8 +24,8 @@ Singleton {
         readonly property color onFaint:  root.light ? "#59000000" : "#59ffffff"
         readonly property color outline:  root.light ? "#1a000000" : "#1affffff"
         readonly property color track:    root.light ? "#24000000" : "#29ffffff"
-        readonly property color wash:     "#24fa2d48"
-        readonly property color focus:    "#61fa2d48"
+        readonly property color wash:     root.light ? "#24e0431f" : "#24ff5533"
+        readonly property color focus:    root.light ? "#61e0431f" : "#61ff5533"
         readonly property color play:     root.light ? "#1d1d1f" : "#ffffff"
         readonly property color playInk:  root.light ? "#ffffff" : "#000000"
     }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <title>Sillage</title>
-  <path d="M512 0C896 0 1024 128 1024 512S896 1024 512 1024 0 896 0 512 128 0 512 0Z" fill="#fa2d48"/>
+  <path d="M512 0C896 0 1024 128 1024 512S896 1024 512 1024 0 896 0 512 128 0 512 0Z" fill="#ff5533"/>
   <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="66">
     <path d="M414 344C462 296 562 296 610 344"/>
     <path d="M298 528C354 456 440 456 512 512S670 568 726 496" opacity="0.8"/>
