@@ -67,7 +67,7 @@ module=$config/quickshell/$name/sillage
 
 # A linked folder usually points at a checkout: writing or removing through it
 # would change files this script does not own.
-for dir in "$module" "$module/lang" "$module/services" "$module/ui" \
+for dir in "$config/quickshell/$name" "$module" "$module/lang" "$module/services" "$module/ui" \
     "$data" "$data/engine" "$data/scripts" "$data/plugins" "$data/plugins/web"; do
     [ ! -L "$dir" ] || fail "$dir is a symbolic link, no file was changed"
 done
@@ -96,7 +96,7 @@ if [ "$remove" -eq 1 ]; then
             rmdir -- "$dir" 2>/dev/null || :
         fi
     done
-    [ "$dry" -eq 1 ] || echo "Sillage removed. Kept, if present: your data in $data and $config/sillage."
+    [ "$dry" -eq 1 ] || echo "Sillage removed. Kept, if present: your data in $data, $config/sillage, ${XDG_CACHE_HOME:-$HOME/.cache}/sillage and $HOME/Music/Sillage."
     exit 0
 fi
 

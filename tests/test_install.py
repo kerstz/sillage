@@ -59,6 +59,16 @@ def test_name_cannot_leave_the_config_folder(tmp_path, name):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_linked_config_folder_is_left_alone(tmp_path):
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    (tmp_path / ".config/quickshell").mkdir(parents=True)
+    (tmp_path / ".config/quickshell/sillage").symlink_to(checkout)
+    for args in ((), ("--uninstall",)):
+        assert run(tmp_path, *args).returncode != 0
+    assert list(checkout.iterdir()) == []
+
+
 def test_linked_folder_is_left_alone(tmp_path):
     checkout = tmp_path / "checkout"
     checkout.mkdir()
