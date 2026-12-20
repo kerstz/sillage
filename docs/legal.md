@@ -2,8 +2,9 @@
 
 ## Independence
 
-Sillage is an independent project. Not affiliated with, endorsed or sponsored
-by Apple Inc. Apple Music is a trademark of Apple Inc.
+Sillage is an independent project. It is not affiliated with, endorsed or
+sponsored by Apple Inc. or the Cider team. Apple Music is a trademark of
+Apple Inc.
 
 ## Apple Music
 

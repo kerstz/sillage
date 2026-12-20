@@ -2,8 +2,9 @@
 
 ## Trademarks
 
-Sillage is an independent project. Not affiliated with, endorsed or sponsored
-by Apple Inc. Apple Music is a trademark of Apple Inc.
+Sillage is an independent project. It is not affiliated with, endorsed or
+sponsored by Apple Inc. or the Cider team. Apple Music is a trademark of
+Apple Inc. Cider belongs to its authors.
 
 YouTube is a trademark of Google LLC. SoundCloud, Qobuz and Bandcamp are
 trademarks of their owners. None of them is affiliated with this project.
@@ -31,9 +32,24 @@ features.
 
 ## Design
 
-The interface follows the general look of current music applications. No code,
-image, icon or font from Apple or from Cider is included. The only values taken
-from Cider's public style are colours and corner radii.
+The visual identity takes [Cider](https://cider.sh) as its reference, for style
+only: the dark ground, the accent colour, the corner radii and the duration of
+motion are values matched to it. No code, image, icon or font of Cider or of
+Apple is included.
+
+The icon is drawn for Sillage. The lettering of the logo is set in
+[Inter](https://rsms.me/inter/) (SIL Open Font License 1.1) and saved as shapes;
+the font itself is not included.
 
 The demo covers are drawn by `demo/covers.py`. The artists and albums in the
 screenshots are invented.
+
+## Acknowledgements
+
+Thank you to the Cider team and its contributors for their work and for the
+visual identity that served as a reference.
+
+Thank you to the authors of the software in the table above, and of Python,
+pytest, Ruff, FFmpeg, ImageMagick, librsvg and Xvfb, which the tests and the
+pictures use; and to the bands and tapers who share their concerts on
+archive.org.

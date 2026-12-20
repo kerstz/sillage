@@ -4,6 +4,10 @@
 
 ### Design
 
+- A new mark, a doubled S drawn as a wake, with its wordmark and card for
+  shared links.
+- One accent, `#fa2d48`, on a `#121212` ground; radii of 10 and 16; 150 ms.
+- `scripts/regenerer-visuels.sh` rebuilds every picture.
 - New window: light sidebar in groups, large album header, quiet track lists,
   player above the foot of the page.
 - The now playing page covers the window and takes its colours from the cover.
