@@ -135,15 +135,19 @@ Singleton {
     }
 
     function fail(text: string): void {
+        root.signInWanted = false;
         root.state = "error";
         root.error = text;
     }
 
     function stop(): void { root.meantToEnd = true; root.tell("quitter", {}, null); }
 
+    // Asked while the engine is off: said once the socket is there.
+    property bool signInWanted: false
     function signIn(): void {
         root.ensure();
-        root.tell("connexion", {}, null);
+        if (sock.connected) root.tell("connexion", {}, null);
+        else root.signInWanted = true;
     }
 
     // ── Questions and answers ────────────────────────────────────────
@@ -190,6 +194,10 @@ Singleton {
                     root.loginOpen = d?.data?.connexion === true;
                 });
                 root.tell("presence", { ouvert: root.sheetOpen }, null);
+                if (root.signInWanted) {
+                    root.signInWanted = false;
+                    root.tell("connexion", {}, null);
+                }
             } else {
                 const w = root.waiting;
                 root.waiting = {};
