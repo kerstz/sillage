@@ -1,0 +1,13 @@
+# Opens Sillage with your graphical session.
+# Copy to ~/.config/systemd/user/, then: systemctl --user enable sillage.service
+[Unit]
+Description=Sillage music window
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/qs -p %h/.config/quickshell/sillage/sillage
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target
