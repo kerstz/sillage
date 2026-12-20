@@ -8,7 +8,7 @@ ruff check .
 ruff format --check .
 ```
 
-The tests need `pytest`, `ffmpeg`, `mutagen` and `jeepney`. They use no account
+The tests need `pytest`, `ffmpeg`, `mutagen`, `jeepney` and `PySide6`. They use no account
 and no network.
 
 ## Try the interface
@@ -29,3 +29,4 @@ ImageMagick.
 - No telemetry, no bundled proprietary file, no way around DRM.
 - Public text is in English. Translations live in `quickshell/sillage/lang/`.
 - One subject per commit, written `type: subject`.
+- CI actions are pinned by tag; pin by SHA before a release.
