@@ -25,7 +25,7 @@ args = None
 PRISE = ACCUEIL = ""
 
 HOTES = re.compile(r"(^|\.)(apple\.com|icloud\.com|mzstatic\.com|apple-cloudkit\.com|cdn-apple\.com|apple)$")
-ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 MAXLIGNE = 65536
 MARQUE = "\x01SG"
 
@@ -45,8 +45,19 @@ class Page(QWebEnginePage):
         return bool(u and HOTES.search(u))
 
     def javaScriptConsoleMessage(self, niveau, msg, ligne, source):
-        if msg.startswith(MARQUE):
+        # Code run by runJavaScript has an empty source. Page scripts and frames carry
+        # their URL: they could otherwise forge states and answers.
+        if not source and msg.startswith(MARQUE):
             self.moteur.marqueur(msg[len(MARQUE) :])
+
+
+def art_sur(d):
+    """Drops every cover address that is not https: it is opened by the window and by MPRIS."""
+    if isinstance(d, dict):
+        return {k: (v if isinstance(v, str) and v.startswith("https://") else None) if k == "art" else art_sur(v) for k, v in d.items()}
+    if isinstance(d, list):
+        return [art_sur(x) for x in d]
+    return d
 
 
 def urlparse_https(url):
@@ -112,7 +123,7 @@ def v_rechercher(a):
 
 def v_jouer(a):
     k, ids = a.get("kind", "songs"), a.get("ids")
-    if k not in TYPES_JOUER or not isinstance(ids, list) or not 1 <= len(ids) <= 300 or not all(isinstance(i, str) and ID.match(i) for i in ids):
+    if k not in TYPES_JOUER or not isinstance(ids, list) or not 1 <= len(ids) <= 300 or not all(isinstance(i, str) and ID.fullmatch(i) for i in ids):
         raise ValueError("kind/ids")
     return {
         "kind": k,
@@ -125,7 +136,12 @@ def v_jouer(a):
 
 
 def v_ajouter(a):
-    if a.get("kind", "songs") not in ("songs", "albums", "playlists") or not isinstance(a.get("id"), str) or not ID.match(a["id"]) or a.get("ou", "suite") not in ("suite", "fin"):
+    if (
+        a.get("kind", "songs") not in ("songs", "albums", "playlists")
+        or not isinstance(a.get("id"), str)
+        or not ID.fullmatch(a["id"])
+        or a.get("ou", "suite") not in ("suite", "fin")
+    ):
         raise ValueError("kind/id/ou")
     return {"kind": a.get("kind", "songs"), "id": a["id"], "ou": a.get("ou", "suite")}
 
@@ -137,13 +153,13 @@ def v_biblio(a):
 
 
 def v_contenu(a):
-    if a.get("kind") not in ("albums", "playlists", "artists") or not isinstance(a.get("id"), str) or not ID.match(a["id"]):
+    if a.get("kind") not in ("albums", "playlists", "artists") or not isinstance(a.get("id"), str) or not ID.fullmatch(a["id"]):
         raise ValueError("kind/id")
     return {"kind": a["kind"], "id": a["id"]}
 
 
 def v_id(a):
-    if not isinstance(a.get("id"), str) or not ID.match(a["id"]):
+    if not isinstance(a.get("id"), str) or not ID.fullmatch(a["id"]):
         raise ValueError("id")
     return {"id": a["id"]}
 
@@ -644,8 +660,8 @@ class Moteur(QObject):
             return self.diffuse({"event": "erreur_lecture", "code": re.sub(r"[^A-Za-z0-9_ .-]", "", m[1:])[:80]})
         if m.startswith("V"):
             try:
-                d = json.loads(m[1:])
-            except ValueError:
+                d = art_sur(json.loads(m[1:]))
+            except (ValueError, RecursionError):
                 return
             self.nouvel_etat(d)
         elif m.startswith("P"):
@@ -664,8 +680,8 @@ class Moteur(QObject):
             if e:
                 e[2].stop()
                 try:
-                    d = json.loads(corps)
-                except ValueError:
+                    d = art_sur(json.loads(corps))
+                except (ValueError, RecursionError):
                     d = {"ok": False, "erreur": "reponse_illisible"}
                 if d.get("ok") and e[3] in POST:
                     try:
@@ -732,6 +748,7 @@ class Moteur(QObject):
     def nouveau(self):
         while self.serveur.hasPendingConnections():
             c = self.serveur.nextPendingConnection()
+            c.setReadBufferSize(MAXLIGNE)
             self.clients[c] = {"buf": bytearray(), "abonne": False}
             c.readyRead.connect(lambda c=c: self.lit(c))
             c.disconnected.connect(lambda c=c: self.parti(c))
@@ -751,15 +768,18 @@ class Moteur(QObject):
         st = self.clients.get(c)
         if st is None:
             return
-        st["buf"] += bytes(c.readAll())
         while True:
-            k = st["buf"].find(b"\n")
-            if k < 0:
-                break
-            ligne, st["buf"] = bytes(st["buf"][:k]), st["buf"][k + 1 :]
-            self.commande(c, ligne)
-        if len(st["buf"]) > MAXLIGNE:
-            c.disconnectFromServer()
+            bloc = bytes(c.read(MAXLIGNE))
+            if not bloc:
+                return
+            st["buf"] += bloc
+            while (k := st["buf"].find(b"\n")) >= 0:
+                if k > MAXLIGNE:
+                    return c.disconnectFromServer()
+                ligne, st["buf"] = bytes(st["buf"][:k]), st["buf"][k + 1 :]
+                self.commande(c, ligne)
+            if len(st["buf"]) > MAXLIGNE:
+                return c.disconnectFromServer()
 
     def envoie(self, c, d):
         if c in self.clients:
@@ -780,7 +800,7 @@ class Moteur(QObject):
             m = json.loads(ligne)
             if not isinstance(m, dict) or not isinstance(m.get("cmd"), str):
                 raise ValueError
-        except ValueError:
+        except (ValueError, RecursionError):
             return self.repond(c, None, {"ok": False, "erreur": "ligne_invalide"})
         idc, cmd = m.get("rid"), m["cmd"]
         if idc is not None and (isinstance(idc, bool) or not isinstance(idc, int)):
@@ -918,6 +938,18 @@ def cdm_trouve(env=None, system=CDM_SYSTEM, user=CDM_USER):
     return found[-1] if found else ""
 
 
+def cdm_choisi(valeur):
+    """The module given by --cdm or SILLAGE_WIDEVINE, else a system one; "" when unusable."""
+    lib = cdm_trouve({"SILLAGE_WIDEVINE": valeur} if valeur else {})
+    if valeur and not lib:
+        print("sillage: no Widevine library at " + valeur, file=sys.stderr, flush=True)
+    if any(c.isspace() for c in lib):
+        # Chromium flags are split on spaces.
+        print("sillage: Widevine path with a space is not supported: " + lib, file=sys.stderr, flush=True)
+        return ""
+    return lib
+
+
 VITRINE = {c: "fr" for c in ("gp", "mq", "gf", "re", "yt", "pm", "bl", "mf", "nc", "pf", "wf", "tf")}
 
 
@@ -954,14 +986,15 @@ def dossier_prive(chemin):
 
 
 def options(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--cdm", default=os.environ.get("SILLAGE_WIDEVINE", ""))
-    ap.add_argument("--profil", default=os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "sillage", "profile"))
-    ap.add_argument("--run", default=os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "", "sillage"))
-    ap.add_argument("--pays", default="", help="storefront country; empty: from the time zone")
-    ap.add_argument("--muet", action="store_true", help="tests: no sound")
+    ap = argparse.ArgumentParser(description="Sillage engine: Apple's web player behind a private Unix socket.")
+    data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    ap.add_argument("--cdm", default=os.environ.get("SILLAGE_WIDEVINE", ""), help="Widevine library or folder (default: SILLAGE_WIDEVINE, else a browser's)")
+    ap.add_argument("--profile", "--profil", dest="profil", default=os.path.join(data, "sillage", "profile"), help="browser profile folder, holds the Apple session")
+    ap.add_argument("--run", default=os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "", "sillage"), help="folder of the socket")
+    ap.add_argument("--country", "--pays", dest="pays", default="", help="storefront country; empty: from the time zone")
+    ap.add_argument("--mute", "--muet", dest="muet", action="store_true", help="tests: no sound")
     ap.add_argument("--inactivite", type=int, default=600, help="idle seconds, window closed, before exit")
-    ap.add_argument("--sans-mpris", action="store_true")
+    ap.add_argument("--sans-mpris", action="store_true", help="do not announce a media player (MPRIS)")
     ap.add_argument("--flags", default="", help="extra Chromium flags (tests)")
     ap.add_argument("--leger", type=int, default=1, help="1: page without images or WebGL (tests: 0)")
     return ap.parse_args(argv)
@@ -999,7 +1032,7 @@ def main():
         "--disable-sync",
         "--renderer-process-limit=1",
     ]
-    args.cdm = args.cdm or cdm_trouve()
+    args.cdm = cdm_choisi(args.cdm)
     if args.cdm:
         flags.append("--widevine-path=" + args.cdm)
     if args.muet:

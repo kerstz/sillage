@@ -113,3 +113,69 @@ def test_page_messages_carry_the_marker_python_expects():
     sent = re.findall(r"console\.debug\('\\{1,2}x01(\w+)", source)
     assert len(sent) == source.count("console.debug(") > 0
     assert all(tag.startswith(name) and tag[len(name) :] in ("V", "E", "P", "R") for tag in sent)
+
+
+@pytest.mark.parametrize("bad", ["..", ".", "-x", "1\n", "../x", ""])
+def test_ids_that_would_change_the_api_path_are_refused(bad):
+    with pytest.raises(ValueError):
+        m.v_contenu({"kind": "albums", "id": bad})
+
+
+@pytest.mark.parametrize("given", ["missing", "empty"])
+def test_invalid_widevine_is_not_announced(tmp_path, given):
+    (tmp_path / "empty").mkdir()
+    assert m.cdm_choisi(str(tmp_path / given)) == ""
+
+
+def test_widevine_path_with_a_space_is_refused(tmp_path):
+    fake_cdm(tmp_path / "my cdm")
+    assert m.cdm_choisi(str(tmp_path / "my cdm")) == ""
+    good = fake_cdm(tmp_path / "cdm")
+    assert m.cdm_choisi(str(tmp_path / "cdm")) == good
+
+
+def test_only_the_injected_script_can_speak():
+    heard = []
+    page = SimpleNamespace(moteur=SimpleNamespace(marqueur=heard.append))
+    for source in ("https://music.apple.com/fr/browse", "about:srcdoc", ""):
+        m.Page.javaScriptConsoleMessage(page, 0, m.MARQUE + "V{}", 1, source)
+    assert heard == ["V{}"]
+
+
+def test_cover_addresses_must_be_https():
+    d = {"art": "file:///etc/passwd", "items": [{"art": "https://a.mzstatic.com/x.jpg"}, {"art": "http://x"}]}
+    assert m.art_sur(d) == {"art": None, "items": [{"art": "https://a.mzstatic.com/x.jpg"}, {"art": None}]}
+
+
+class FakeSocket:
+    def __init__(self, data):
+        self.data, self.cut = data, False
+
+    def read(self, n):
+        out, self.data = self.data[:n], self.data[n:]
+        return out
+
+    def disconnectFromServer(self):
+        self.cut = True
+
+
+@pytest.mark.parametrize("data", [b"a" * (3 * m.MAXLIGNE), b"a" * (m.MAXLIGNE + 2) + b"\n"])
+def test_oversized_line_closes_the_client(data):
+    c, got = FakeSocket(data), []
+    me = SimpleNamespace(clients={c: {"buf": bytearray(), "abonne": False}}, commande=lambda c, line: got.append(line))
+    m.Moteur.lit(me, c)
+    assert c.cut and got == []
+    assert len(me.clients[c]["buf"]) <= 2 * m.MAXLIGNE
+
+
+def test_deeply_nested_request_gets_an_answer():
+    answers = []
+    me = SimpleNamespace(repond=lambda c, i, d: answers.append(d))
+    m.Moteur.commande(me, None, b"[" * 60000)
+    assert answers == [{"ok": False, "erreur": "ligne_invalide"}]
+
+
+def test_english_options_are_aliases():
+    a = m.options(["--profile", "/p", "--mute", "--country", "it"])
+    b = m.options(["--profil", "/p", "--muet", "--pays", "it"])
+    assert (a.profil, a.muet, a.pays) == (b.profil, b.muet, b.pays) == ("/p", True, "it")
