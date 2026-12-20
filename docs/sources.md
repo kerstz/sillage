@@ -40,7 +40,9 @@ you, and some of them restrict this kind of access.
 
 ## Write a plugin
 
-A plugin is a folder in `plugins/` with a manifest and a QML component.
+A plugin is a folder with a manifest and a QML component. It goes in the
+installed plugins folder, `~/.local/share/sillage/plugins/<name>/`
+(`$XDG_DATA_HOME/sillage/plugins` if set), or in `plugins/` in a checkout.
 
 ```json
 {

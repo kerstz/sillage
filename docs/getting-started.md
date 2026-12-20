@@ -5,13 +5,16 @@
 | For | Install |
 | --- | --- |
 | the window | Quickshell, Python 3, util-linux (`setpriv`) |
-| local files | mpv, Mutagen |
+| local files | mpv 0.38 or later; Mutagen for tags and covers |
 | Apple Music | PySide6 with Qt WebEngine, a browser that ships Widevine |
 | media keys | Jeepney, and mpv-mpris for mpv |
 | YouTube and SoundCloud | yt-dlp |
 | notifications and shop links | `notify-send`, `xdg-open` |
 
 Use your distribution's packages. Sillage installs none of them.
+
+Without Mutagen, local files are listed by their file and folder names, without
+tags or covers, and purchases are not imported automatically.
 
 ## Install
 

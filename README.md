@@ -38,7 +38,7 @@ You sign in on Apple's own page, and Apple's web player does the playing. Your p
 
 ## Sources you choose
 
-Live concerts from archive.org are built in. YouTube and SoundCloud stay off until you [turn them on](docs/sources.md).
+Live concerts from archive.org are built in, and can be downloaded. "Buy a copy" watches your download folder to import what you bought ([what it reads and sends](docs/privacy.md)). YouTube and SoundCloud stay off until you [turn them on](docs/sources.md).
 
 ## Install
 
@@ -48,7 +48,7 @@ cd sillage && ./install.sh
 qs -p ~/.config/quickshell/sillage/sillage
 ```
 
-You need [Quickshell](https://quickshell.org), Python 3 with PySide6 (Qt WebEngine), Mutagen, Jeepney and mpv. Apple titles also need a browser that ships Widevine. Details are in [getting started](docs/getting-started.md).
+You need [Quickshell](https://quickshell.org), Python 3 with PySide6 (Qt WebEngine), Mutagen, Jeepney and mpv 0.38 or later. Apple titles also need a browser that ships Widevine. Details are in [getting started](docs/getting-started.md).
 
 ## Settings
 
