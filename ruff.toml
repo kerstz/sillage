@@ -1,0 +1,9 @@
+# Errors, bugs, security. Intended exceptions:
+#  BLE001/S110: hostile files and pages (mutagen, MusicKit) can raise anything; the item is skipped.
+#  S603/S607: subprocesses take argument lists, never a shell; mpv is looked up in PATH.
+#  E731: small validation lambdas in the command table.
+#  RUF001-003: typographic apostrophes in texts and comments.
+line-length = 180
+[lint]
+select = ["E", "F", "W", "B", "S", "BLE", "RUF", "EXE"]
+ignore = ["BLE001", "S110", "S603", "S607", "E731", "RUF001", "RUF002", "RUF003", "RUF046", "S101"]
